@@ -10,7 +10,7 @@ from ...models import (
     OWN_SUBJECT_POLICIES, SESSION_TYPES, STRATEGIES, Department, Examination, ExamSession, ExamSlot, Faculty,
     FacultyAvailability, GenerationRun, Semester, Subject, TimetableEntry,
 )
-from ...services import timetable_service
+from ...services import slot_planner, timetable_service
 from ...utils.audit import log_action
 from ...utils.security import back_or
 from . import bp
@@ -155,6 +155,39 @@ def slot_delete(sid, slot_id):
         db.session.commit()
         flash("Slot deleted.", "success")
     return redirect(url_for("admin.session_detail", sid=s.id, tab="slots"))
+
+
+@bp.route("/sessions/<int:sid>/slots/auto", methods=["POST"])
+def slots_auto(sid):
+    """Create the exam slots automatically: works out the days the registrations need."""
+    s = _session(sid)
+    back = redirect(url_for("admin.session_detail", sid=s.id, tab="slots"))
+    per_day = min(max(request.form.get("per_day", 1, type=int), 1), 2)
+    spare = min(max(request.form.get("spare_days", 1, type=int), 0), 5)
+    windows = [("FN", _parse_time(request.form.get("fn_start")), _parse_time(request.form.get("fn_end"))),
+               ("AN", _parse_time(request.form.get("an_start")), _parse_time(request.form.get("an_end")))][:per_day]
+    if any(a is None or b is None or b <= a for _, a, b in windows):
+        flash("Enter a valid start and end time for each slot (end after start).", "danger")
+        return back
+    if per_day == 2 and windows[0][1] < windows[1][2] and windows[1][1] < windows[0][2]:
+        flash("The morning and afternoon slots overlap.", "danger")
+        return back
+    skip = {5} if request.form.get("skip_sat") else set()
+    if request.form.get("skip_sun"):
+        skip.add(6)
+    try:
+        plan = slot_planner.create_slots(s, slots_per_day=per_day, windows=windows, skip_weekdays=skip,
+                                         spare_days=spare)
+    except ValueError as exc:
+        db.session.rollback()
+        flash(str(exc), "danger")
+        return back
+    log_action("slots.auto", "ExamSession", s.id, {"created": plan["created"], "days": plan["days_used"]})
+    db.session.commit()
+    flash(f"{plan['created']} slot(s) created over {plan['days_used']} exam day(s): the exams need at least "
+          f"{plan['days_needed']} day(s) ({plan['slots_needed']} slots, up to {plan['max_exams_per_student']} "
+          f"exams per student) plus {plan['spare_days']} spare. Run the readiness check next.", "success")
+    return back
 
 
 @bp.route("/sessions/<int:sid>/exams/sync", methods=["POST"])
