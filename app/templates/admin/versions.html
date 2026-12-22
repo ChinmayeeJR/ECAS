@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% from "macros.html" import session_tabs, empty %}
+{% block title %}Version history · {{ s.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a>{% endblock %}
+{% block content %}
+{{ session_tabs(s, 'versions') }}
+<div class="card-x"><div class="card-b p0"><table class="table-x"><thead><tr><th>Version</th><th>Status</th><th>Parent</th><th>Change</th><th>Strategy</th><th>Validation</th><th>Created</th><th>Approved</th><th>Published</th></tr></thead><tbody>
+{% for v in items %}{% set val = v.validation %}<tr><td><a class="fw-700" href="{{ url_for('admin.version_detail', vid=v.id) }}">v{{ v.version_no }}</a></td><td>{{ v.status|status_badge }}</td>
+  <td class="small">{% if v.parent_version_id %}#{{ v.parent_version_id }}{% else %}—{% endif %}</td><td class="small">{{ v.change_summary or '' }}</td>
+  <td class="small">{{ v.strategy_used or '' }}</td>
+  <td>{% if val %}<span class="badge-status {{ 'badge-success' if val.valid else 'badge-danger' }}">{{ val.total_violations }} violations</span>{% endif %}</td>
+  <td class="small text-nowrap">{{ v.created_at|dt }}<br><span class="text-muted">{{ v.created_by.username if v.created_by else '' }}</span></td>
+  <td class="small text-nowrap">{{ v.approved_at|dt }}<br><span class="text-muted">{{ v.approved_by.username if v.approved_by else '' }}</span></td>
+  <td class="small text-nowrap">{{ v.published_at|dt }}<br><span class="text-muted">{{ v.published_by.username if v.published_by else '' }}</span></td></tr>
+{% else %}<tr><td colspan="9">{{ empty('No versions generated yet.', 'bi-git') }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<p class="small text-muted mt-3"><i class="bi bi-info-circle me-1"></i>Versions are never overwritten: modifying an approved or published version creates a new revision, which must be validated, approved and published again. Superseded versions remain for audit.</p>
+{% endblock %}

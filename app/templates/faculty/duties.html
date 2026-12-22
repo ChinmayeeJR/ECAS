@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty, date_tile %}
+{% block title %}Invigilation duty calendar{% endblock %}
+{% block content %}
+{% if not version %}<div class="card-x">{{ empty('No published schedule yet.', 'bi-hourglass') }}</div>{% else %}
+<div class="card-x mb-3"><div class="card-b d-flex flex-wrap justify-content-between gap-3 align-items-center">
+  <div><div class="small-caps">{{ version.session.name }}</div><div class="fw-700">{{ faculty.faculty_code }} · {{ faculty.name }}</div>
+    <div class="small text-muted">{{ rows|length }} duty(ies) · limit {{ faculty.max_duties }} · published {{ version.published_at|dt }}</div></div>
+  <div class="d-flex gap-2">{% if versions|length > 1 %}<form method="get"><select class="form-select" name="version_id" onchange="this.form.submit()">{% for v in versions %}<option value="{{ v.id }}" {{ 'selected' if v.id == version.id }}>{{ v.session.name }}</option>{% endfor %}</select></form>{% endif %}
+    <a class="btn btn-primary" href="{{ url_for('faculty.duties_pdf', version_id=version.id) }}"><i class="bi bi-file-pdf me-1"></i>Download duty report</a></div>
+</div></div>
+<div class="tt-grid">
+{% for day, items in calendar.items() %}
+  <div class="tt-day"><div class="tt-day-h"><span class="d">{{ day.strftime('%d %b %Y') }}</span><span class="w">{{ day.strftime('%A') }}</span></div>
+  {% for d in items %}{% set a = d.room_allocation %}
+    <div class="tt-slot"><div class="tt-slot-h"><span>{{ d.slot.label }} · {{ d.slot.start_time|t }}–{{ d.slot.end_time|t }}</span><span>#{{ d.position_no }}</span></div>
+      <div class="exam-pill" style="cursor:default"><div class="code">Room {{ a.room.room_number }}</div><div class="nm">{{ a.room.building }}, floor {{ a.room.floor }}</div>
+        <div class="meta"><span class="mono">{{ a.exam.subject.code }}</span> {{ a.exam.subject.name }} · {{ a.allocated_count }} students</div>
+        {% if co[d.id] %}<div class="meta">Co-invigilator: {{ co[d.id]|map(attribute='name')|join(', ') }}</div>{% endif %}</div></div>
+  {% endfor %}</div>
+{% else %}<div class="card-x">{{ empty('No duties assigned to you in this session.', 'bi-emoji-smile') }}</div>{% endfor %}
+</div>{% endif %}
+{% endblock %}

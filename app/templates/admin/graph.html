@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% from "macros.html" import version_tabs, version_header, stat %}
+{% block title %}Conflict graph · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v) }}
+{{ version_tabs(v, 'graph') }}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ stat(metrics.exams, 'Vertices (examinations)', 'bi-circle', 'indigo') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(metrics.conflict_pairs, 'Edges (shared students)', 'bi-share', 'teal', 'density ' ~ metrics.density ~ '%') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(metrics.dsatur_slots, 'DSATUR colours needed', 'bi-palette', 'blue', 'clique lower bound ' ~ metrics.max_conflict_group) }}</div>
+  <div class="col-6 col-xl-3">{{ stat(nslots, 'Slots available', 'bi-clock', 'amber') }}</div>
+</div>
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-diagram-3"></i>Student conflict graph</h2>
+  <span class="small text-muted">Node = exam (size ∝ students, label S<i>n</i> = assigned slot). Edge = shared students (width ∝ count). Hover a node to inspect its conflicts.</span></div>
+  <div class="card-b position-relative">
+    <canvas id="graph" class="graph-canvas" data-tip="gtip" aria-label="Conflict graph"></canvas>
+    <div id="gtip" class="position-absolute bg-dark text-white small rounded-3 px-2 py-1" style="display:none;pointer-events:none;max-width:240px"></div>
+    <details class="mt-3 small"><summary class="text-muted">Edge table ({{ graph.edges|length }} conflicting pairs)</summary>
+      {% set codes = {} %}{% for n in graph.nodes %}{% set _ = codes.update({n.id: n.code}) %}{% endfor %}
+      <div class="table-wrap tall mt-2"><table class="table table-sm"><thead><tr><th>Exam A</th><th>Exam B</th><th>Shared students</th><th>Slots</th></tr></thead><tbody>
+      {% for e in graph.edges|sort(attribute='weight', reverse=true) %}<tr><td class="mono">{{ codes[e.source] }}</td><td class="mono">{{ codes[e.target] }}</td><td>{{ e.weight }}</td>
+        <td>S{{ (assigned.get(e.source, -1) or 0) + 1 }} / S{{ (assigned.get(e.target, -1) or 0) + 1 }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </div></div>
+<script type="application/json" id="graph-data">{{ graph|tojson }}</script>
+<script type="application/json" id="graph-assigned">{{ assigned|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script>ECAS.graph(document.getElementById("graph"), JSON.parse(document.getElementById("graph-data").textContent), JSON.parse(document.getElementById("graph-assigned").textContent));</script>{% endblock %}

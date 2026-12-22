@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% from "macros.html" import pager, empty %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="card-x"><div class="card-h"><form class="d-flex gap-2" method="get">
+  <input class="form-control" name="action" value="{{ action }}" placeholder="Action contains…">
+  <input class="form-control" name="user" value="{{ user }}" placeholder="User">
+  <button class="btn btn-ghost">Filter</button></form><span class="chip">{{ page.total }} entries</span></div>
+<div class="card-b p0"><div class="table-wrap"><table class="table-x"><thead><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead><tbody>
+{% for a in page.items %}<tr><td class="small text-nowrap">{{ a.created_at|dt('%d %b %Y %H:%M:%S') }}</td><td class="mono">{{ a.username or 'system' }}</td>
+  <td><span class="chip {{ 'text-danger' if 'fail' in a.action or 'locked' in a.action }}">{{ a.action }}</span></td><td class="small">{{ a.entity or '' }} {{ a.entity_id or '' }}</td>
+  <td class="small text-muted" style="max-width:420px">{{ (a.details or '')|truncate(160) }}</td><td class="small mono">{{ a.ip_address or '' }}</td></tr>
+{% else %}<tr><td colspan="6">{{ empty('No audit entries.') }}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(page, 'admin.audit') }}</div></div>
+{% endblock %}

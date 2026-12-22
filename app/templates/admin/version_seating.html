@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% from "macros.html" import version_tabs, version_header, empty %}
+{% block title %}Rooms & seating · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v) }}
+{{ version_tabs(v, 'seating') }}
+{% set PAL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'] %}
+<div class="row g-3">
+  <div class="col-xl-3 col-lg-4">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-door-open"></i>Room allocations</h2></div>
+      <div class="card-b p-2" style="max-height:720px;overflow:auto">
+      {% for slot, allocs in grouped.items() %}
+        <div class="small-caps px-2 pt-2">{{ slot.exam_date.strftime('%a %d %b') }} · {{ slot.label }}</div>
+        <div class="room-list">{% for a in allocs %}
+          <a class="{{ 'active' if a.id == alloc_id }}" href="{{ url_for('admin.seating', vid=v.id, alloc=a.id) }}">
+            <span><span class="mono fw-700">{{ a.room.room_number }}</span> · {{ a.exam.subject.code }}{% if a.gap_relaxed %} <i class="bi bi-exclamation-triangle text-warning" title="gap relaxed"></i>{% endif %}</span>
+            <span class="small text-muted">{{ a.allocated_count }}/{{ a.seat_capacity }}</span></a>{% endfor %}</div>
+      {% else %}{{ empty('No rooms allocated.', 'bi-door-closed') }}{% endfor %}
+      </div></div>
+  </div>
+  <div class="col-xl-9 col-lg-8">
+  {% if plan %}{% set a = plan.alloc %}
+    <div class="card-x mb-3"><div class="card-h">
+      <div><h2><i class="bi bi-grid-3x3-gap"></i>Room {{ plan.room.room_number }} · {{ plan.room.building }}, floor {{ plan.room.floor }}</h2>
+        <div class="small text-muted mt-1"><span class="mono fw-700">{{ plan.subject.code }}</span> {{ plan.subject.name }} · {{ plan.slot.display }}</div></div>
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="chip"><i class="bi bi-person-fill"></i>{{ plan.occupied }} seated</span>
+        <span class="chip"><i class="bi bi-square"></i>{{ plan.empty }} empty</span>
+        <span class="chip">{{ plan.room.num_rows }}×{{ plan.room.num_cols }} grid · cap {{ plan.room.capacity }}</span>
+        <span class="chip">usable {{ a.seat_capacity }} ({{ (100 * a.allocated_count / a.seat_capacity)|round(0)|int }}%)</span>
+        <div class="search-box"><i class="bi bi-search"></i><input id="seat-search" class="form-control form-control-sm" placeholder="Find USN…" style="width:150px"></div>
+        <a class="btn btn-sm btn-soft" href="{{ url_for('admin.report_download', kind='seating_room', fmt='pdf', version_id=v.id, room_id=plan.room.id) }}"><i class="bi bi-file-pdf"></i> PDF</a>
+      </div></div>
+      <div class="card-b">
+        {% if a.gap_relaxed %}<div class="issue warning"><i class="bi bi-exclamation-triangle-fill"></i><div>The configured same-subject gap was <b>not</b> achievable for this exam with the free rooms, so this room is seated densely (best-effort policy). This is reported on the validation page; separation is not claimed here.</div></div>
+        {% else %}<div class="issue info"><i class="bi bi-shield-check" style="color:var(--success)"></i><div>Same-subject gap of <b>{{ s.seating_policy.same_subject_gap }}</b> seat(s){{ ' with staggered rows' if s.seating_policy.stagger_rows }} is enforced in this room. Colours show department/section groups (alternated where possible).</div></div>{% endif %}
+        <div class="seat-legend mb-3">{% for d in plan.depts %}<span style="--g:{{ PAL[loop.index0 % 8] }}">{{ d }}</span>{% endfor %}<span style="--g:#e1e4ef">Empty seat</span></div>
+        <div class="room-board"><div class="board-front">FRONT · INVIGILATOR DESK</div>
+          <div class="seat-grid" style="grid-template-columns:repeat({{ plan.room.num_cols }}, 74px)">
+          {% for row in plan.cells %}{% for c in row %}
+            {% if not c.exists %}<div class="seat none"></div>
+            {% elif c.occupant %}{% set o = c.occupant %}
+              <div class="seat occ" data-usn="{{ o.usn }}" style="--g:{{ PAL[plan.depts.index(o.dept) % 8] }}" title="{{ o.usn }} · {{ o.name }} · {{ o.dept }}-{{ o.section }} · seat {{ o.label }}">
+                <span class="lbl">{{ c.label }}</span><span class="usn">{{ o.usn }}</span><span class="text-muted" style="font-size:.58rem">{{ o.dept }}·{{ o.section }}</span></div>
+            {% else %}<div class="seat"><span class="lbl">{{ c.label }}</span></div>{% endif %}
+          {% endfor %}{% endfor %}
+          </div></div>
+      </div></div>
+  {% else %}<div class="card-x">{{ empty('Select a room allocation.', 'bi-grid') }}</div>{% endif %}
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-pie-chart"></i>Room utilisation across the session</h2></div>
+      <div class="card-b p0"><table class="table-x"><thead><tr><th>Room</th><th>Exam sittings</th><th>Students seated</th><th>Physical seats</th><th>Usable seats</th><th style="width:30%">Utilisation of usable seats</th></tr></thead><tbody>
+      {% for u in util %}<tr><td class="mono fw-700">{{ u.room }}</td><td>{{ u.sessions }}</td><td>{{ u.seated }}</td><td>{{ u.capacity }}</td><td>{{ u.usable }}</td>
+        <td><div class="d-flex align-items-center gap-2"><div class="progress-thin flex-grow-1"><span class="ok" style="width:{{ u.usable_utilization }}%"></span></div><span class="small fw-700">{{ u.usable_utilization }}%</span></div></td></tr>{% endfor %}
+      </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

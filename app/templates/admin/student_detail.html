@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, empty %}
+{% block title %}{{ st.usn }} · {{ st.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.crud_list', key='students') }}">Students</a> · {{ st.usn }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-mortarboard"></i>Student</h2>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.crud_form', key='students', oid=st.id) }}"><i class="bi bi-pencil"></i> Edit</a></div>
+      <div class="card-b"><dl class="kv" style="grid-template-columns:120px 1fr">
+        <dt>USN</dt><dd class="mono">{{ st.usn }}</dd><dt>Name</dt><dd>{{ st.name }}</dd><dt>Email</dt><dd>{{ st.email or '—' }}</dd>
+        <dt>Phone</dt><dd>{{ st.phone or '—' }}</dd><dt>Department</dt><dd>{{ st.department.name }}</dd>
+        <dt>Semester</dt><dd>{{ st.semester.number }} · Section {{ st.section }}</dd><dt>Year</dt><dd>{{ st.academic_year }}</dd>
+        <dt>Status</dt><dd>{{ st.status|status_badge }}</dd><dt>Login</dt><dd>{{ user.username if user else 'none' }}</dd>
+      </dl></div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-link-45deg"></i>Subject registrations <span class="chip">{{ st.registrations|length }}</span></h2>
+      <form method="post" class="d-flex gap-2">{{ csrf() }}<input type="hidden" name="action" value="add">
+        <select name="subject_id" class="form-select form-select-sm" required style="min-width:260px"><option value="">Register for subject…</option>
+          {% for s in available %}<option value="{{ s.id }}">{{ s.code }} – {{ s.name }} (Sem {{ s.semester.number }})</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i></button></form></div>
+      <div class="card-b p0"><table class="table-x"><thead><tr><th>Code</th><th>Subject</th><th>Dept</th><th>Sem</th><th>Type</th><th></th></tr></thead><tbody>
+        {% for r in st.registrations|sort(attribute='subject.code') %}<tr><td class="mono">{{ r.subject.code }}</td><td>{{ r.subject.name }}</td><td>{{ r.subject.department.code }}</td>
+          <td>{{ r.subject.semester.number }}{% if r.subject.semester_id != st.semester_id %} <span class="chip">backlog</span>{% endif %}</td><td>{{ r.subject.subject_type|title }}</td>
+          <td class="text-end"><form method="post" data-confirm="Remove {{ r.subject.code }} registration?">{{ csrf() }}<input type="hidden" name="action" value="remove"><input type="hidden" name="subject_id" value="{{ r.subject_id }}">
+            <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-x-lg"></i></button></form></td></tr>
+        {% else %}<tr><td colspan="6">{{ empty('No registrations.', 'bi-journal-x') }}</td></tr>{% endfor %}
+      </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

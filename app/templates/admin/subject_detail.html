@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}{{ subj.code }} · {{ subj.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.crud_list', key='subjects') }}">Subjects</a> · {{ subj.code }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-x"><div class="card-h"><h2><i class="bi bi-journal-bookmark"></i>Subject</h2>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.crud_form', key='subjects', oid=subj.id) }}"><i class="bi bi-pencil"></i> Edit</a></div>
+    <div class="card-b"><dl class="kv" style="grid-template-columns:120px 1fr">
+      <dt>Code</dt><dd class="mono">{{ subj.code }}</dd><dt>Name</dt><dd>{{ subj.name }}</dd><dt>Department</dt><dd>{{ subj.department.name }}</dd>
+      <dt>Semester</dt><dd>{{ subj.semester.number }}</dd><dt>Type</dt><dd>{{ subj.subject_type|title }}</dd><dt>Credits</dt><dd>{{ subj.credits }}</dd>
+      <dt>Duration</dt><dd>{{ subj.exam_duration_min }} min</dd><dt>Taught by</dt><dd>{{ subj.faculty|map(attribute='name')|join(', ') or '—' }}</dd>
+    </dl></div></div></div>
+  <div class="col-lg-8"><div class="card-x"><div class="card-h"><h2><i class="bi bi-people"></i>Registered students <span class="chip">{{ regs|length }}</span></h2>
+    <div class="search-box"><i class="bi bi-search"></i><input class="form-control form-control-sm" placeholder="Filter…" data-filter-table="#regs"></div></div>
+    <div class="card-b p0"><div class="table-wrap tall"><table class="table-x" id="regs"><thead><tr><th>USN</th><th>Name</th><th>Dept</th><th>Sem</th><th>Sec</th><th>Status</th></tr></thead><tbody>
+      {% for r in regs %}<tr><td><a class="mono" href="{{ url_for('admin.student_detail', sid=r.student.id) }}">{{ r.student.usn }}</a></td><td>{{ r.student.name }}</td>
+        <td>{{ r.student.department.code }}</td><td>{{ r.student.semester.number }}</td><td>{{ r.student.section }}</td><td>{{ r.student.status|status_badge }}</td></tr>
+      {% else %}<tr><td colspan="6">{{ empty('No students registered.') }}</td></tr>{% endfor %}
+    </tbody></table></div></div></div></div>
+</div>
+{% endblock %}

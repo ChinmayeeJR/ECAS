@@ -1,0 +1,124 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, session_tabs, lifecycle, empty, stat %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · {{ s.session_type|replace('_',' ')|title }}{% endblock %}
+{% block content %}
+<div class="card-x mb-3"><div class="card-b d-flex flex-wrap justify-content-between gap-3 align-items-center">
+  {{ lifecycle(s.status) }}
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-ghost" href="{{ url_for('admin.session_form', sid=s.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a class="btn btn-soft" href="{{ url_for('admin.readiness', sid=s.id) }}"><i class="bi bi-clipboard2-pulse me-1"></i>Readiness check</a>
+    <form method="post" action="{{ url_for('admin.generate', sid=s.id) }}" class="d-flex gap-2" data-confirm="Generate a new schedule version? The current approved/published schedule is preserved unless the new one passes validation.">{{ csrf() }}
+      <select class="form-select" name="strategy" style="width:auto">{% for st in strategies %}<option value="{{ st }}" {{ 'selected' if st == s.strategy }}>{{ st|title }}</option>{% endfor %}</select>
+      <button class="btn btn-primary" data-loading="Generating…"><i class="bi bi-cpu me-1"></i>Generate schedule</button></form>
+  </div>
+</div></div>
+{{ session_tabs(s, tab) }}
+
+{% if tab == 'overview' %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-info-circle"></i>Session details</h2></div><div class="card-b">
+    <dl class="kv"><dt>Name</dt><dd>{{ s.name }}</dd><dt>Type</dt><dd>{{ s.session_type|replace('_',' ')|title }}</dd><dt>Academic year</dt><dd>{{ s.academic_year }}</dd>
+      <dt>Period</dt><dd>{{ s.start_date|d }} – {{ s.end_date|d }}</dd><dt>Departments</dt><dd>{{ s.departments|map(attribute='code')|join(', ') }}</dd>
+      <dt>Semesters</dt><dd>{{ s.semesters|map(attribute='number')|join(', ') }}</dd><dt>Strategy</dt><dd>{{ s.strategy|title }}</dd>
+      <dt>Exams per day</dt><dd>{{ s.max_exams_per_day or 'No limit' }}</dd><dt>Own-subject duty</dt><dd>{{ 'Not allowed' if s.own_subject_policy == 'disallow' else 'Allowed' }}</dd>
+      <dt>Seating gap</dt><dd>{{ s.seating_policy.same_subject_gap }} seat(s){{ ', staggered rows' if s.seating_policy.stagger_rows }} · {{ s.seating_policy.enforcement|replace('_',' ') }}</dd></dl>
+    {% if s.description %}<p class="text-muted small mt-3 mb-0">{{ s.description }}</p>{% endif %}</div></div></div>
+  <div class="col-lg-7">
+    <div class="row g-3 mb-3">
+      <div class="col-4">{{ stat(exams|length, 'Examinations', 'bi-journal-text', 'indigo') }}</div>
+      <div class="col-4">{{ stat(s.slots|length, 'Slots', 'bi-clock', 'teal') }}</div>
+      <div class="col-4">{{ stat(s.versions|length, 'Versions', 'bi-git', 'blue') }}</div>
+    </div>
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-git"></i>Schedule versions</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.versions', sid=s.id) }}">History</a></div>
+      <div class="card-b p0"><table class="table-x"><tbody>
+      {% for v in s.versions[:5] %}<tr><td><a class="fw-700" href="{{ url_for('admin.version_detail', vid=v.id) }}">v{{ v.version_no }}</a></td><td>{{ v.status|status_badge }}</td>
+        <td class="small text-muted">{{ v.change_summary or '' }}</td><td class="small text-muted text-end">{{ v.created_at|dt }}</td></tr>
+      {% else %}<tr><td>{{ empty('Not generated yet. Run the readiness check, then generate.', 'bi-cpu') }}</td></tr>{% endfor %}
+      </tbody></table></div></div>
+    <div class="card-x mt-3"><div class="card-h"><h2><i class="bi bi-activity"></i>Recent generation attempts</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.runs', sid=s.id) }}">Log</a></div>
+      <div class="card-b p0"><table class="table-x"><tbody>
+      {% for r in runs %}<tr><td>{% if r.success %}<span class="badge-status badge-success"><i class="bi bi-check"></i>OK</span>{% else %}<span class="badge-status badge-danger"><i class="bi bi-x"></i>Failed</span>{% endif %}</td>
+        <td class="small"><a href="{{ url_for('admin.run_detail', rid=r.id) }}">{{ r.run_type|replace('_',' ')|title }}</a> — {{ r.message|truncate(110) }}</td><td class="small text-muted text-end text-nowrap">{{ r.created_at|dt }}</td></tr>
+      {% else %}<tr><td class="text-muted small p-3">No attempts yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+</div>
+
+{% elif tab == 'slots' %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-x"><div class="card-h"><h2><i class="bi bi-plus-circle"></i>Add slot</h2></div><div class="card-b">
+    <form method="post" action="{{ url_for('admin.slot_add', sid=s.id) }}" class="vstack gap-3">{{ csrf() }}
+      <div><label class="form-label">Date</label><input type="date" class="form-control" name="exam_date" min="{{ s.start_date }}" max="{{ s.end_date }}" required></div>
+      <div class="row g-2"><div class="col"><label class="form-label">Start</label><input type="time" class="form-control" name="start_time" value="09:30" required></div>
+        <div class="col"><label class="form-label">End</label><input type="time" class="form-control" name="end_time" value="12:30" required></div></div>
+      <div><label class="form-label">Label</label><select class="form-select" name="label"><option>FN</option><option>AN</option><option>EV</option></select></div>
+      <button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add slot</button>
+      <div class="form-text">Overlapping slots on the same day are rejected. An exam is only placed in slots at least as long as its duration.</div>
+    </form></div></div></div>
+  <div class="col-lg-8"><div class="card-x"><div class="card-h"><h2><i class="bi bi-clock"></i>Examination slots <span class="chip">{{ s.slots|length }}</span></h2></div>
+    <div class="card-b p0"><table class="table-x"><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Duration</th><th>Label</th><th></th></tr></thead><tbody>
+    {% for x in s.slots %}<tr><td class="text-muted">S{{ loop.index }}</td><td class="fw-600">{{ x.exam_date.strftime('%a, %d %b %Y') }}</td><td class="mono">{{ x.start_time|t }} – {{ x.end_time|t }}</td>
+      <td>{{ x.duration_min }} min</td><td><span class="chip">{{ x.label }}</span></td>
+      <td class="text-end"><form method="post" action="{{ url_for('admin.slot_delete', sid=s.id, slot_id=x.id) }}" data-confirm="Delete this slot?">{{ csrf() }}<button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+    {% else %}<tr><td colspan="6">{{ empty('No slots yet.', 'bi-clock') }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+
+{% elif tab == 'exams' %}
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-journal-text"></i>Examinations <span class="chip">{{ exams|length }}</span></h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('admin.exams_sync', sid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-soft"><i class="bi bi-arrow-repeat me-1"></i>Sync examinations from subjects</button></form>
+    {% if in_scope %}<form method="post" action="{{ url_for('admin.exam_add', sid=s.id) }}" class="d-flex gap-2">{{ csrf() }}
+      <select class="form-select form-select-sm" name="subject_id" required><option value="">Add subject…</option>{% for x in in_scope %}<option value="{{ x.id }}">{{ x.code }} – {{ x.name }}</option>{% endfor %}</select>
+      <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i></button></form>{% endif %}
+  </div></div>
+  <div class="card-b p0"><div class="table-wrap"><table class="table-x"><thead><tr><th>Code</th><th>Subject</th><th>Dept</th><th>Sem</th><th>Students</th><th>Duration</th><th>Lock</th><th></th></tr></thead><tbody>
+  {% for e in exams %}<tr><td class="mono fw-700">{{ e.subject.code }}</td><td>{{ e.subject.name }}</td><td>{{ e.subject.department.code }}</td><td>{{ e.subject.semester.number }}</td>
+    <td><span class="fw-700">{{ counts.get(e.id, 0) }}</span></td>
+    <td><form method="post" action="{{ url_for('admin.exam_update', sid=s.id, eid=e.id) }}" class="d-flex gap-1" style="max-width:150px">{{ csrf() }}<input type="hidden" name="action" value="duration">
+      <input type="number" class="form-control form-control-sm" name="duration_min" value="{{ e.duration_min }}" min="30" max="360" step="15"><button class="btn btn-sm btn-ghost" title="Save"><i class="bi bi-check"></i></button></form></td>
+    <td>{% if e.is_locked %}<form method="post" action="{{ url_for('admin.exam_update', sid=s.id, eid=e.id) }}">{{ csrf() }}<input type="hidden" name="action" value="unlock">
+        <button class="badge-status badge-warning border-0" title="Unlock"><i class="bi bi-lock-fill"></i>{{ e.locked_slot.short }}</button></form>
+      {% else %}<form method="post" action="{{ url_for('admin.exam_update', sid=s.id, eid=e.id) }}" class="d-flex gap-1">{{ csrf() }}<input type="hidden" name="action" value="lock">
+        <select class="form-select form-select-sm" name="slot_id" style="max-width:150px" required><option value="">Lock to…</option>{% for x in s.slots %}<option value="{{ x.id }}">{{ x.short }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-ghost" title="Lock"><i class="bi bi-lock"></i></button></form>{% endif %}</td>
+    <td class="text-end"><form method="post" action="{{ url_for('admin.exam_update', sid=s.id, eid=e.id) }}" data-confirm="Remove {{ e.subject.code }} from this session?">{{ csrf() }}<input type="hidden" name="action" value="remove">
+      <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+  {% else %}<tr><td colspan="8">{{ empty('No examinations. Sync from subjects to create them.', 'bi-journal-plus') }}</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+
+{% elif tab == 'settings' %}
+{% set p = s.seating_policy %}{% set rules = s.invigilator_rules %}
+<form method="post" action="{{ url_for('admin.session_settings', sid=s.id) }}">{{ csrf() }}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-calendar3"></i>Timetable</h2></div><div class="card-b vstack gap-3">
+    <div><label class="form-label">Scheduling strategy</label><select class="form-select" name="strategy">
+      {% for st in strategies %}<option value="{{ st }}" {{ 'selected' if st == s.strategy }}>{{ st|title }}</option>{% endfor %}</select>
+      <div class="form-text"><b>Compact</b>: earliest feasible slots. <b>Spread</b>: maximise gaps between exams sharing students (falls back to compact automatically if infeasible).</div></div>
+    <div><label class="form-label">Maximum exams per student per day</label><input type="number" class="form-control" name="max_exams_per_day" min="0" max="4" value="{{ s.max_exams_per_day }}">
+      <div class="form-text">0 = no limit. Enforced as a hard constraint.</div></div>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-person-video3"></i>Invigilation</h2></div><div class="card-b">
+    <label class="form-label">Invigilators per room (by students seated)</label>
+    {% for i in range(1, 6) %}{% set r = rules[i-1] if rules|length >= i else None %}
+    <div class="d-flex gap-2 align-items-center mb-2"><span class="small text-muted" style="width:60px">up to</span>
+      <input type="number" class="form-control form-control-sm" name="rule_max_{{ i }}" min="1" value="{{ r[0] if r else '' }}" placeholder="students">
+      <span class="small text-muted">→</span><input type="number" class="form-control form-control-sm" name="rule_n_{{ i }}" min="1" max="20" value="{{ r[1] if r else '' }}" placeholder="invig."></div>{% endfor %}
+    <div class="form-text mb-3">Beyond the last band, one more invigilator is added per band-sized block.</div>
+    <label class="form-label">Own-subject invigilation</label><select class="form-select" name="own_subject_policy">
+      <option value="disallow" {{ 'selected' if s.own_subject_policy=='disallow' }}>Not allowed (faculty never invigilate subjects they teach)</option>
+      <option value="allow" {{ 'selected' if s.own_subject_policy=='allow' }}>Allowed</option></select>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-grid-3x3-gap"></i>Seating policy</h2></div><div class="card-b vstack gap-2">
+    <div><label class="form-label">Minimum empty seats between same-subject students</label><select class="form-select" name="same_subject_gap">
+      {% for g in range(0, 4) %}<option value="{{ g }}" {{ 'selected' if p.same_subject_gap == g }}>{{ g }}{{ ' (dense seating)' if g == 0 }}</option>{% endfor %}</select></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="stagger_rows" id="sr" {{ 'checked' if p.stagger_rows }}><label class="form-check-label" for="sr">Stagger alternate rows (no one directly behind)</label></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="separate_branch" id="sb" {{ 'checked' if p.separate_branch }}><label class="form-check-label" for="sb">Alternate departments / sections inside rooms</label></div>
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="distribute_branches" id="db" {{ 'checked' if p.distribute_branches }}><label class="form-check-label" for="db">Distribute branches across rooms</label></div>
+    <div><label class="form-label mt-2">When the gap cannot be met</label><select class="form-select" name="enforcement">
+      <option value="strict" {{ 'selected' if p.enforcement=='strict' }}>Strict — fail and explain (hard constraint)</option>
+      <option value="best_effort" {{ 'selected' if p.enforcement=='best_effort' }}>Best effort — relax only where infeasible and report it</option></select></div>
+  </div></div></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save settings</button></div>
+</div></form>
+{% endif %}
+{% endblock %}

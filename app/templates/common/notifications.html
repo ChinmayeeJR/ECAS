@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, notif_icon, empty %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="card-x">
+  <div class="card-h"><h2><i class="bi bi-bell text-primary"></i>Notifications <span class="chip">{{ unread_notifications }} unread</span></h2>
+    {% if unread_notifications %}<form method="post" action="{{ url_for('common.read_all') }}">{{ csrf() }}<button class="btn btn-sm btn-soft"><i class="bi bi-check2-all me-1"></i>Mark all read</button></form>{% endif %}</div>
+  <div class="card-b p0">
+    {% for n in items %}
+    <div class="notif {{ 'unread' if not n.is_read }}">
+      {{ notif_icon(n.category) }}
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex justify-content-between gap-2"><div class="fw-700">{{ n.title }}</div><div class="text-muted small text-nowrap">{{ n.created_at|dt }}</div></div>
+        <div class="text-muted small">{{ n.message }}</div>
+      </div>
+      <form method="post" action="{{ url_for('common.open_notification', nid=n.id) }}">{{ csrf() }}
+        <button class="btn btn-sm {{ 'btn-soft' if not n.is_read else 'btn-ghost' }}">{{ 'Open' if n.link else ('Mark read' if not n.is_read else 'Read') }}</button></form>
+    </div>
+    {% else %}{{ empty('You are all caught up.', 'bi-bell-slash') }}{% endfor %}
+  </div>
+</div>
+{% endblock %}

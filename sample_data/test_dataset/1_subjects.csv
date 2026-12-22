@@ -1,0 +1,139 @@
+code,name,department_code,semester,credits,exam_duration_min,subject_type
+CS11,Engineering Mathematics I,CS,1,4,180,THEORY
+CS12,Applied Physics for CSE Stream,CS,1,4,180,THEORY
+CS13,Principles of Programming Using C,CS,1,3,180,THEORY
+CS14,Introduction to Electrical Engineering,CS,1,3,180,THEORY
+CS15,Communicative English,CS,1,1,120,THEORY
+CS31,Mathematics for Computer Science,CS,3,4,180,THEORY
+CS32,Digital Design and Computer Organization,CS,3,4,180,THEORY
+CS33,Operating Systems,CS,3,4,180,THEORY
+CS34,Data Structures and Applications,CS,3,3,180,THEORY
+CS35,Object Oriented Programming with Java,CS,3,3,180,THEORY
+CS51,Software Engineering and Project Management,CS,5,4,180,THEORY
+CS52,Computer Networks,CS,5,4,180,THEORY
+CS53,Theory of Computation,CS,5,4,180,THEORY
+CS54,Artificial Intelligence,CS,5,3,180,THEORY
+CS71,Big Data Analytics,CS,7,4,180,THEORY
+CS72,Parallel Computing,CS,7,4,180,THEORY
+CS73,Cryptography and Network Security,CS,7,4,180,THEORY
+CS74,Deep Learning,CS,7,3,180,ELECTIVE
+CS75,Blockchain Technology,CS,7,3,180,ELECTIVE
+IS11,Engineering Mathematics I,IS,1,4,180,THEORY
+IS12,Applied Physics for CSE Stream,IS,1,4,180,THEORY
+IS13,Principles of Programming Using C,IS,1,3,180,THEORY
+IS14,Introduction to Electrical Engineering,IS,1,3,180,THEORY
+IS15,Communicative English,IS,1,1,120,THEORY
+IS31,Mathematics for Computer Science,IS,3,4,180,THEORY
+IS32,Digital Design and Computer Organization,IS,3,4,180,THEORY
+IS33,Operating Systems,IS,3,4,180,THEORY
+IS34,Data Structures and Applications,IS,3,3,180,THEORY
+IS35,Object Oriented Programming with C++,IS,3,3,180,THEORY
+IS51,Software Engineering,IS,5,4,180,THEORY
+IS52,Computer Networks,IS,5,4,180,THEORY
+IS53,Database Management Systems,IS,5,4,180,THEORY
+IS54,Web Technologies,IS,5,3,180,THEORY
+IS71,Information and Network Security,IS,7,4,180,THEORY
+IS72,Cloud Computing,IS,7,4,180,THEORY
+IS73,Software Testing,IS,7,4,180,THEORY
+IS74,Natural Language Processing,IS,7,3,180,ELECTIVE
+IS75,Internet of Things,IS,7,3,180,ELECTIVE
+AI11,Engineering Mathematics I,AI,1,4,180,THEORY
+AI12,Applied Physics for CSE Stream,AI,1,4,180,THEORY
+AI13,Principles of Programming Using C,AI,1,3,180,THEORY
+AI14,Introduction to Electrical Engineering,AI,1,3,180,THEORY
+AI15,Communicative English,AI,1,1,120,THEORY
+AI31,Probability and Statistics,AI,3,4,180,THEORY
+AI32,Digital Design and Computer Organization,AI,3,4,180,THEORY
+AI33,Operating Systems,AI,3,4,180,THEORY
+AI34,Data Structures and Applications,AI,3,3,180,THEORY
+AI35,Python Programming for AI,AI,3,3,180,THEORY
+AI51,Machine Learning,AI,5,4,180,THEORY
+AI52,Computer Networks,AI,5,4,180,THEORY
+AI53,Database Management Systems,AI,5,4,180,THEORY
+AI54,Theory of Computation,AI,5,3,180,THEORY
+AI71,Deep Learning,AI,7,4,180,THEORY
+AI72,Natural Language Processing,AI,7,4,180,THEORY
+AI73,Computer Vision,AI,7,4,180,THEORY
+AI74,Reinforcement Learning,AI,7,3,180,ELECTIVE
+AI75,Generative AI,AI,7,3,180,ELECTIVE
+EC11,Engineering Mathematics I,EC,1,4,180,THEORY
+EC12,Applied Physics for EEE Stream,EC,1,4,180,THEORY
+EC13,Basic Electronics,EC,1,3,180,THEORY
+EC14,Introduction to C Programming,EC,1,3,180,THEORY
+EC15,Communicative English,EC,1,1,120,THEORY
+EC31,Mathematics for Electronics,EC,3,4,180,THEORY
+EC32,Network Analysis,EC,3,4,180,THEORY
+EC33,Analog Electronic Circuits,EC,3,4,180,THEORY
+EC34,Digital System Design,EC,3,3,180,THEORY
+EC35,Signals and Systems,EC,3,3,180,THEORY
+EC51,Digital Signal Processing,EC,5,4,180,THEORY
+EC52,Communication Theory,EC,5,4,180,THEORY
+EC53,Electromagnetic Waves,EC,5,4,180,THEORY
+EC54,Microcontrollers,EC,5,3,180,THEORY
+EC71,VLSI Design,EC,7,4,180,THEORY
+EC72,Microwave and Antennas,EC,7,4,180,THEORY
+EC73,Computer Networks,EC,7,4,180,THEORY
+EC74,Embedded Systems,EC,7,3,180,ELECTIVE
+EC75,Wireless Communication,EC,7,3,180,ELECTIVE
+EE11,Engineering Mathematics I,EE,1,4,180,THEORY
+EE12,Applied Physics for EEE Stream,EE,1,4,180,THEORY
+EE13,Basic Electronics,EE,1,3,180,THEORY
+EE14,Introduction to C Programming,EE,1,3,180,THEORY
+EE15,Communicative English,EE,1,1,120,THEORY
+EE31,Mathematics for Electrical Engineering,EE,3,4,180,THEORY
+EE32,Electric Circuit Analysis,EE,3,4,180,THEORY
+EE33,Analog Electronic Circuits,EE,3,4,180,THEORY
+EE34,Transformers and Generators,EE,3,3,180,THEORY
+EE35,Electrical Measurements,EE,3,3,180,THEORY
+EE51,Power Electronics,EE,5,4,180,THEORY
+EE52,Control Systems,EE,5,4,180,THEORY
+EE53,Transmission and Distribution,EE,5,4,180,THEORY
+EE54,Electric Motors,EE,5,3,180,THEORY
+EE71,Power System Analysis,EE,7,4,180,THEORY
+EE72,Power System Protection,EE,7,4,180,THEORY
+EE73,High Voltage Engineering,EE,7,4,180,THEORY
+EE74,Electric Vehicles,EE,7,3,180,ELECTIVE
+EE75,Smart Grid Technologies,EE,7,3,180,ELECTIVE
+ME11,Engineering Mathematics I,ME,1,4,180,THEORY
+ME12,Applied Chemistry for ME Stream,ME,1,4,180,THEORY
+ME13,Elements of Mechanical Engineering,ME,1,3,180,THEORY
+ME14,Introduction to C Programming,ME,1,3,180,THEORY
+ME15,Communicative English,ME,1,1,120,THEORY
+ME31,Mathematics for Mechanical Engineering,ME,3,4,180,THEORY
+ME32,Mechanics of Materials,ME,3,4,180,THEORY
+ME33,Engineering Thermodynamics,ME,3,4,180,THEORY
+ME34,Manufacturing Processes,ME,3,3,180,THEORY
+ME35,Material Science,ME,3,3,180,THEORY
+ME51,Design of Machine Elements,ME,5,4,180,THEORY
+ME52,Fluid Mechanics,ME,5,4,180,THEORY
+ME53,Turbo Machines,ME,5,4,180,THEORY
+ME54,Theory of Machines,ME,5,3,180,THEORY
+ME71,Finite Element Methods,ME,7,4,180,THEORY
+ME72,Heat Transfer,ME,7,4,180,THEORY
+ME73,Control Engineering,ME,7,4,180,THEORY
+ME74,Additive Manufacturing,ME,7,3,180,ELECTIVE
+ME75,Automotive Engineering,ME,7,3,180,ELECTIVE
+CV11,Engineering Mathematics I,CV,1,4,180,THEORY
+CV12,Applied Chemistry for CV Stream,CV,1,4,180,THEORY
+CV13,Engineering Mechanics,CV,1,3,180,THEORY
+CV14,Introduction to C Programming,CV,1,3,180,THEORY
+CV15,Communicative English,CV,1,1,120,THEORY
+CV31,Mathematics for Civil Engineering,CV,3,4,180,THEORY
+CV32,Strength of Materials,CV,3,4,180,THEORY
+CV33,Fluid Mechanics and Hydraulics,CV,3,4,180,THEORY
+CV34,Surveying,CV,3,3,180,THEORY
+CV35,Building Materials and Construction,CV,3,3,180,THEORY
+CV51,Design of RC Structural Elements,CV,5,4,180,THEORY
+CV52,Geotechnical Engineering,CV,5,4,180,THEORY
+CV53,Highway Engineering,CV,5,4,180,THEORY
+CV54,Water Supply Engineering,CV,5,3,180,THEORY
+CV71,Design of Steel Structures,CV,7,4,180,THEORY
+CV72,Estimation and Costing,CV,7,4,180,THEORY
+CV73,Hydrology and Irrigation,CV,7,4,180,THEORY
+CV74,Earthquake Engineering,CV,7,3,180,ELECTIVE
+CV75,Pavement Design,CV,7,3,180,ELECTIVE
+OE51,Introduction to Data Science,CS,5,3,180,ELECTIVE
+OE52,Sensors and Applications,EC,5,3,180,ELECTIVE
+OE53,Renewable Energy Sources,EE,5,3,180,ELECTIVE
+OE54,Industrial Safety,ME,5,3,180,ELECTIVE
+OE55,Environmental Impact Assessment,CV,5,3,180,ELECTIVE

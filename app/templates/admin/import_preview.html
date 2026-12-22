@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, stat %}
+{% block title %}Import preview · {{ spec.label }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.import_center') }}">Bulk import</a> · Preview{% endblock %}
+{% block content %}
+{% if result.fatal %}
+  <div class="issue error"><i class="bi bi-exclamation-octagon"></i><div><b>The file cannot be imported.</b><br>{{ result.fatal }}</div></div>
+  <a class="btn btn-ghost" href="{{ url_for('admin.import_center') }}">Back</a>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3">{{ stat(result.rows|length, 'Rows in ' ~ staged.filename, 'bi-file-earmark-text', 'indigo') }}</div>
+  <div class="col-md-3">{{ stat(valid, 'Valid rows', 'bi-check2-circle', 'green') }}</div>
+  <div class="col-md-3">{{ stat(invalid, 'Rows with errors', 'bi-exclamation-triangle', 'red' if invalid else 'green') }}</div>
+  <div class="col-md-3"><div class="card-x p-3 h-100">
+    <form method="post" action="{{ url_for('admin.import_commit', token=token) }}" class="vstack gap-2" data-confirm="Import now? This runs in a single database transaction.">{{ csrf() }}
+      <select class="form-select form-select-sm" name="mode">
+        <option value="all_or_nothing">All-or-nothing (rollback on any error)</option>
+        <option value="skip_invalid" {{ 'selected' if invalid and valid }}>Import valid rows, skip invalid</option></select>
+      <button class="btn btn-primary btn-sm" {{ 'disabled' if not valid }} data-loading="Importing…"><i class="bi bi-database-add me-1"></i>Import {{ spec.label|lower }}</button>
+    </form></div></div>
+</div>
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-table"></i>Preview</h2>
+  <div class="search-box"><i class="bi bi-search"></i><input class="form-control form-control-sm" placeholder="Filter rows…" data-filter-table="#prev"></div></div>
+  <div class="card-b p0"><div class="table-wrap tall"><table class="table-x" id="prev">
+    <thead><tr><th>Line</th><th>Result</th>{% for c in spec.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in result.rows[:1000] %}
+      <tr style="{{ 'background:#fff7f7' if r.errors }}"><td class="mono">{{ r.line }}</td>
+        <td>{% if r.errors %}<span class="badge-status badge-danger"><i class="bi bi-x-circle"></i>{{ r.errors|join('; ') }}</span>{% else %}<span class="badge-status badge-success"><i class="bi bi-check"></i>OK</span>{% endif %}</td>
+        {% for c in spec.columns %}<td class="small">{{ r.raw.get(c, '') }}</td>{% endfor %}</tr>
+    {% endfor %}</tbody></table></div>
+    {% if result.rows|length > 1000 %}<div class="p-2 small text-muted">Showing the first 1,000 rows; all rows are validated and imported.</div>{% endif %}
+  </div></div>
+{% endif %}
+{% endblock %}

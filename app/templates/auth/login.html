@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import flashes, csrf %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <section class="auth-side">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-mark">E</div>
+      <div><div class="brand-name">ECAS</div><div class="brand-tag">Exam Cell Automation Suite</div></div>
+    </div>
+    <div>
+      <div class="tagline mb-2">Examination Cell</div>
+      <h1 class="mb-4">Examination timetables, seating and invigilation</h1>
+      <ul class="auth-list">
+        <li><b>Students</b>Examination timetable, hall and seat allocation, hall ticket.</li>
+        <li><b>Faculty</b>Invigilation duties and availability.</li>
+        <li><b>Examination cell</b>Sessions, scheduling, seating plans and reports.</li>
+      </ul>
+    </div>
+    <div style="color:#7d879b;font-size:.75rem">© {{ now.year }} {{ institution_name }} · Examination Cell</div>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      <h2 class="mb-1">Sign in</h2>
+      <p class="text-muted mb-4">Use your USN, faculty ID or administrator username.</p>
+      {{ flashes() }}
+      <form method="post" autocomplete="on" novalidate>
+        {{ csrf() }}
+        <div class="mb-3"><label class="form-label" for="username">Username</label>
+          <input class="form-control form-control-lg" id="username" name="username" value="{{ username }}" required autofocus maxlength="40" autocomplete="username"></div>
+        <div class="mb-4"><label class="form-label" for="password">Password</label>
+          <input class="form-control form-control-lg" id="password" name="password" type="password" required autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-lg w-100" type="submit" data-loading="Signing in…">Sign in</button>
+      </form>
+      {% if demo_mode %}
+      <div class="demo-box mt-4">
+        <div class="fw-700 mb-2">Demonstration accounts</div>
+        <div class="d-flex justify-content-between"><span>Exam cell admin</span><button type="button" data-fill-login="admin|Admin@123">admin</button></div>
+        <div class="d-flex justify-content-between"><span>Faculty</span><button type="button" data-fill-login="CSF01|Faculty@123">CSF01</button></div>
+        <div class="d-flex justify-content-between"><span>Student</span><button type="button" data-fill-login="1EC25CS001|Student@123">1EC25CS001</button></div>
+      </div>
+      {% else %}
+      <p class="text-muted small mt-4 mb-0"><i class="bi bi-info-circle me-1"></i>Accounts are created by the examination cell. Students sign in with their USN and faculty with their faculty ID. Contact the exam cell if you cannot sign in.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

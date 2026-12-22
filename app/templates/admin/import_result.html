@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% from "macros.html" import stat %}
+{% block title %}Import result · {{ spec.label }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.import_center') }}">Bulk import</a> · Result{% endblock %}
+{% block content %}
+<div class="val-hero {{ 'ok' if result.ok else 'bad' }} mb-3"><div class="big"><i class="bi {{ 'bi-check-lg' if result.ok else 'bi-arrow-counterclockwise' }}"></i></div>
+  <div><div class="fw-800 fs-5">{{ 'Import committed' if result.ok else 'Import rolled back' }}</div><div>{{ result.message }}</div></div></div>
+<div class="row g-3 mb-3"><div class="col-md-4">{{ stat(result.inserted, 'Records inserted', 'bi-database-check', 'green') }}</div>
+  <div class="col-md-4">{{ stat(result.failed, 'Rows rejected', 'bi-x-octagon', 'red' if result.failed else 'green') }}</div>
+  <div class="col-md-4 d-flex gap-2 align-items-center">
+    {% if not result.ok %}<a class="btn btn-soft" href="{{ url_for('admin.import_preview', token=token) }}">Back to preview</a>{% endif %}
+    <a class="btn btn-primary" href="{{ url_for('admin.import_center') }}">New import</a></div></div>
+{% if result.errors %}
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-exclamation-triangle"></i>Row-level errors</h2></div>
+  <div class="card-b p0"><div class="table-wrap tall"><table class="table-x"><thead><tr><th>Line</th><th>Errors</th><th>Data</th></tr></thead><tbody>
+  {% for r in result.errors %}<tr><td class="mono">{{ r.line }}</td><td class="text-danger small">{{ r.errors|join('; ') }}</td><td class="small text-muted">{{ r.raw.values()|join(', ') }}</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+{% endif %}
+{% endblock %}

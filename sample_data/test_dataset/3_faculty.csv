@@ -1,0 +1,127 @@
+faculty_code,name,email,phone,department_code,designation,max_duties,subjects
+CSF01,Dr. Bhavana Hiremath,bhavana.csf01@example.edu,9827098264,CS,Professor,4,CS11;CS75
+CSF02,Dr. Chetan Halli,chetan.csf02@example.edu,6881005831,CS,Professor,4,CS12;OE51
+CSF03,Dr. Neha Jadhav,neha.csf03@example.edu,6683476111,CS,Associate Professor,6,CS13;CS11
+CSF04,Dr. Ramya Nair,ramya.csf04@example.edu,7332008207,CS,Associate Professor,6,CS14;CS12
+CSF05,Dr. Divya Hiremath,divya.csf05@example.edu,6955177464,CS,Associate Professor,6,CS15;CS13
+CSF06,Dr. Chaitra Nair,chaitra.csf06@example.edu,7606532550,CS,Associate Professor,6,CS31;CS14
+CSF07,Dr. Sagar Kumar,sagar.csf07@example.edu,6714257032,CS,Assistant Professor,8,CS32;CS15
+CSF08,Prof. Tejas Shetty,tejas.csf08@example.edu,9144811230,CS,Assistant Professor,8,CS33;CS31
+CSF09,Prof. Prajwal Kadam,prajwal.csf09@example.edu,9230418339,CS,Assistant Professor,8,CS34;CS32
+CSF10,Dr. Sanjana Gouda,sanjana.csf10@example.edu,6456546207,CS,Assistant Professor,8,CS35;CS33
+CSF11,Dr. Bharath Hugar,bharath.csf11@example.edu,8944085889,CS,Assistant Professor,8,CS51;CS34
+CSF12,Dr. Amith Hiremath,amith.csf12@example.edu,6079283049,CS,Assistant Professor,8,CS52;CS35
+CSF13,Prof. Abhishek Desai,abhishek.csf13@example.edu,7903920682,CS,Assistant Professor,8,CS53
+CSF14,Dr. Pallavi Murthy,pallavi.csf14@example.edu,8606758346,CS,Assistant Professor,8,CS54
+CSF15,Prof. Sumanth Nayak,sumanth.csf15@example.edu,8531713036,CS,Assistant Professor,8,CS71
+CSF16,Dr. Arjun Kumar,arjun.csf16@example.edu,8256654738,CS,Assistant Professor,8,CS72
+CSF17,Prof. Pranav Reddy,pranav.csf17@example.edu,9473134297,CS,Assistant Professor,8,CS73
+CSF18,Prof. Bindu Gowda,bindu.csf18@example.edu,6474403816,CS,Assistant Professor,8,CS74
+ISF01,Dr. Fathima Desai,fathima.isf01@example.edu,6070265266,IS,Professor,4,IS11;IS75
+ISF02,Dr. Amrutha Kulkarni,amrutha.isf02@example.edu,9731102567,IS,Professor,4,IS12;IS11
+ISF03,Dr. Imran Kattimani,imran.isf03@example.edu,7979671222,IS,Associate Professor,6,IS13;IS12
+ISF04,Dr. Prarthana Malagi,prarthana.isf04@example.edu,7857752372,IS,Associate Professor,6,IS14;IS13
+ISF05,Dr. Ravi Banakar,ravi.isf05@example.edu,8383429548,IS,Associate Professor,6,IS15;IS14
+ISF06,Dr. Chandan Gouda,chandan.isf06@example.edu,8882803583,IS,Associate Professor,6,IS31;IS15
+ISF07,Prof. Shashank Angadi,shashank.isf07@example.edu,7764522987,IS,Assistant Professor,8,IS32;IS31
+ISF08,Dr. Sameer Hugar,sameer.isf08@example.edu,8058915763,IS,Assistant Professor,8,IS33;IS32
+ISF09,Dr. Rakshitha Talawar,rakshitha.isf09@example.edu,6952506198,IS,Assistant Professor,8,IS34;IS33
+ISF10,Prof. Rachana Sheikh,rachana.isf10@example.edu,7420016375,IS,Assistant Professor,8,IS35;IS34
+ISF11,Prof. Vijay Naik,vijay.isf11@example.edu,6245193026,IS,Assistant Professor,8,IS51;IS35
+ISF12,Dr. Arjun Nair,arjun.isf12@example.edu,7241043134,IS,Assistant Professor,8,IS52
+ISF13,Prof. Swathi Desai,swathi.isf13@example.edu,9249414926,IS,Assistant Professor,8,IS53
+ISF14,Prof. Varsha Shenoy,varsha.isf14@example.edu,9277190464,IS,Assistant Professor,8,IS54
+ISF15,Prof. Prajwal Hugar,prajwal.isf15@example.edu,9240353652,IS,Assistant Professor,8,IS71
+ISF16,Prof. Varsha Joshi,varsha.isf16@example.edu,9900921951,IS,Assistant Professor,8,IS72
+ISF17,Dr. Priya Menon,priya.isf17@example.edu,9314700462,IS,Assistant Professor,8,IS73
+ISF18,Dr. Harshitha Gowda,harshitha.isf18@example.edu,7760936661,IS,Assistant Professor,8,IS74
+AIF01,Dr. Bhavana Jadhav,bhavana.aif01@example.edu,9808474038,AI,Professor,4,AI11;AI75
+AIF02,Dr. Karthik Jadhav,karthik.aif02@example.edu,7971396562,AI,Professor,4,AI12;AI11
+AIF03,Dr. Shruthi Naik,shruthi.aif03@example.edu,7955496100,AI,Associate Professor,6,AI13;AI12
+AIF04,Dr. Gagana Gouda,gagana.aif04@example.edu,7742338292,AI,Associate Professor,6,AI14;AI13
+AIF05,Dr. Pallavi Reddy,pallavi.aif05@example.edu,9525572101,AI,Associate Professor,6,AI15;AI14
+AIF06,Dr. Sahana Pai,sahana.aif06@example.edu,6190062471,AI,Associate Professor,6,AI31;AI15
+AIF07,Prof. Bhavana Patel,bhavana.aif07@example.edu,6328237875,AI,Assistant Professor,8,AI32;AI31
+AIF08,Prof. Varsha Prasad,varsha.aif08@example.edu,7377993972,AI,Assistant Professor,8,AI33;AI32
+AIF09,Dr. Rakshitha Menon,rakshitha.aif09@example.edu,8046496449,AI,Assistant Professor,8,AI34;AI33
+AIF10,Prof. Srinivas Desai,srinivas.aif10@example.edu,9167290252,AI,Assistant Professor,8,AI35;AI34
+AIF11,Prof. Apoorva Kamath,apoorva.aif11@example.edu,6241563567,AI,Assistant Professor,8,AI51;AI35
+AIF12,Prof. Nikhil Prasad,nikhil.aif12@example.edu,9412466488,AI,Assistant Professor,8,AI52
+AIF13,Prof. Navya Iyer,navya.aif13@example.edu,8153322374,AI,Assistant Professor,8,AI53
+AIF14,Prof. Chaitra Rao,chaitra.aif14@example.edu,7427705737,AI,Assistant Professor,8,AI54
+AIF15,Prof. Srinivas Iyer,srinivas.aif15@example.edu,8221717419,AI,Assistant Professor,8,AI71
+AIF16,Prof. Deepa Sheikh,deepa.aif16@example.edu,6614182220,AI,Assistant Professor,8,AI72
+AIF17,Dr. Pavan Chavan,pavan.aif17@example.edu,8280291376,AI,Assistant Professor,8,AI73
+AIF18,Prof. Pranav Biradar,pranav.aif18@example.edu,8151933183,AI,Assistant Professor,8,AI74
+ECF01,Dr. Mohammed Kadam,mohammed.ecf01@example.edu,8068590750,EC,Professor,4,EC11;EC75
+ECF02,Dr. Navya Reddy,navya.ecf02@example.edu,9397656978,EC,Professor,4,EC12;OE52
+ECF03,Dr. Rachana Joshi,rachana.ecf03@example.edu,9804572998,EC,Associate Professor,6,EC13;EC11
+ECF04,Dr. Sameer Halli,sameer.ecf04@example.edu,9151437963,EC,Associate Professor,6,EC14;EC12
+ECF05,Dr. Rakshitha Iyer,rakshitha.ecf05@example.edu,8858548602,EC,Associate Professor,6,EC15;EC13
+ECF06,Dr. Rachana Nair,rachana.ecf06@example.edu,6854494644,EC,Associate Professor,6,EC31;EC14
+ECF07,Prof. Bhavana Shetty,bhavana.ecf07@example.edu,6263266820,EC,Assistant Professor,8,EC32;EC15
+ECF08,Prof. Sanjana Kumar,sanjana.ecf08@example.edu,7258519077,EC,Assistant Professor,8,EC33;EC31
+ECF09,Prof. Varsha Kattimani,varsha.ecf09@example.edu,7817123892,EC,Assistant Professor,8,EC34;EC32
+ECF10,Dr. Amrutha Hosamani,amrutha.ecf10@example.edu,8541909854,EC,Assistant Professor,8,EC35;EC33
+ECF11,Prof. Nisarga Jadhav,nisarga.ecf11@example.edu,9443000954,EC,Assistant Professor,8,EC51;EC34
+ECF12,Dr. Harshitha Prasad,harshitha.ecf12@example.edu,9784104416,EC,Assistant Professor,8,EC52;EC35
+ECF13,Prof. Sameer Patel,sameer.ecf13@example.edu,7771562841,EC,Assistant Professor,8,EC53
+ECF14,Prof. Swathi Chavan,swathi.ecf14@example.edu,9291876955,EC,Assistant Professor,8,EC54
+ECF15,Prof. Sachin Jadhav,sachin.ecf15@example.edu,6757275231,EC,Assistant Professor,8,EC71
+ECF16,Prof. Anil Shenoy,anil.ecf16@example.edu,8422764543,EC,Assistant Professor,8,EC72
+ECF17,Prof. Chandan Jadhav,chandan.ecf17@example.edu,7055386367,EC,Assistant Professor,8,EC73
+ECF18,Dr. Harsha Menon,harsha.ecf18@example.edu,8354259824,EC,Assistant Professor,8,EC74
+EEF01,Dr. Yogesh Iyer,yogesh.eef01@example.edu,6227642814,EE,Professor,4,EE11;EE75
+EEF02,Dr. Nayana Desai,nayana.eef02@example.edu,9469716592,EE,Professor,4,EE12;OE53
+EEF03,Dr. Swathi Talawar,swathi.eef03@example.edu,6727871706,EE,Associate Professor,6,EE13;EE11
+EEF04,Dr. Harsha Kulkarni,harsha.eef04@example.edu,9866180871,EE,Associate Professor,6,EE14;EE12
+EEF05,Dr. Sanjana Hiremath,sanjana.eef05@example.edu,9607865259,EE,Associate Professor,6,EE15;EE13
+EEF06,Dr. Nayana Nair,nayana.eef06@example.edu,6566248418,EE,Associate Professor,6,EE31;EE14
+EEF07,Dr. Imran Pai,imran.eef07@example.edu,8931348742,EE,Assistant Professor,8,EE32;EE15
+EEF08,Dr. Vidya Banakar,vidya.eef08@example.edu,7663282268,EE,Assistant Professor,8,EE33;EE31
+EEF09,Prof. Shivu Nair,shivu.eef09@example.edu,6482121624,EE,Assistant Professor,8,EE34;EE32
+EEF10,Dr. Dhanush Bhat,dhanush.eef10@example.edu,9366550770,EE,Assistant Professor,8,EE35;EE33
+EEF11,Dr. Santosh Rao,santosh.eef11@example.edu,6665265583,EE,Assistant Professor,8,EE51;EE34
+EEF12,Prof. Varun Khan,varun.eef12@example.edu,9543183011,EE,Assistant Professor,8,EE52;EE35
+EEF13,Dr. Priya Kulkarni,priya.eef13@example.edu,9831035458,EE,Assistant Professor,8,EE53
+EEF14,Dr. Neha Kattimani,neha.eef14@example.edu,8479447180,EE,Assistant Professor,8,EE54
+EEF15,Dr. Darshan Halli,darshan.eef15@example.edu,8858429770,EE,Assistant Professor,8,EE71
+EEF16,Prof. Sudeep Gowda,sudeep.eef16@example.edu,9752858020,EE,Assistant Professor,8,EE72
+EEF17,Prof. Akshatha Reddy,akshatha.eef17@example.edu,6032722742,EE,Assistant Professor,8,EE73
+EEF18,Prof. Siddharth Talawar,siddharth.eef18@example.edu,7790401994,EE,Assistant Professor,8,EE74
+MEF01,Dr. Yashaswini Talawar,yashaswini.mef01@example.edu,7003094086,ME,Professor,4,ME11;ME75
+MEF02,Dr. Priya Angadi,priya.mef02@example.edu,8275646818,ME,Professor,4,ME12;OE54
+MEF03,Dr. Shruthi Kattimani,shruthi.mef03@example.edu,9697958115,ME,Associate Professor,6,ME13;ME11
+MEF04,Dr. Manjunath Hosamani,manjunath.mef04@example.edu,8079124331,ME,Associate Professor,6,ME14;ME12
+MEF05,Dr. Nithin Hosamani,nithin.mef05@example.edu,9915721653,ME,Associate Professor,6,ME15;ME13
+MEF06,Dr. Varun Shenoy,varun.mef06@example.edu,9628824934,ME,Associate Professor,6,ME31;ME14
+MEF07,Dr. Prashanth Banakar,prashanth.mef07@example.edu,7901259975,ME,Assistant Professor,8,ME32;ME15
+MEF08,Prof. Deepa Hiremath,deepa.mef08@example.edu,8530675404,ME,Assistant Professor,8,ME33;ME31
+MEF09,Prof. Akash Hegde,akash.mef09@example.edu,6998865347,ME,Assistant Professor,8,ME34;ME32
+MEF10,Prof. Meghana Gouda,meghana.mef10@example.edu,9290811285,ME,Assistant Professor,8,ME35;ME33
+MEF11,Prof. Meghana Kattimani,meghana.mef11@example.edu,7227399112,ME,Assistant Professor,8,ME51;ME34
+MEF12,Prof. Chetan Murthy,chetan.mef12@example.edu,9756977074,ME,Assistant Professor,8,ME52;ME35
+MEF13,Prof. Kiran Nayak,kiran.mef13@example.edu,6119027578,ME,Assistant Professor,8,ME53
+MEF14,Prof. Shruthi Kamath,shruthi.mef14@example.edu,7988463606,ME,Assistant Professor,8,ME54
+MEF15,Dr. Ravi Joshi,ravi.mef15@example.edu,8572212620,ME,Assistant Professor,8,ME71
+MEF16,Prof. Basavaraj Halli,basavaraj.mef16@example.edu,7778162076,ME,Assistant Professor,8,ME72
+MEF17,Prof. Swathi Khan,swathi.mef17@example.edu,9157132345,ME,Assistant Professor,8,ME73
+MEF18,Prof. Pranav Reddy,pranav.mef18@example.edu,6698464204,ME,Assistant Professor,8,ME74
+CVF01,Dr. Prashanth Hugar,prashanth.cvf01@example.edu,7567724151,CV,Professor,4,CV11;CV75
+CVF02,Dr. Pranav Pai,pranav.cvf02@example.edu,6458464372,CV,Professor,4,CV12;OE55
+CVF03,Dr. Sagar Pai,sagar.cvf03@example.edu,8729077870,CV,Associate Professor,6,CV13;CV11
+CVF04,Dr. Pradeep Bhat,pradeep.cvf04@example.edu,7866809288,CV,Associate Professor,6,CV14;CV12
+CVF05,Dr. Rakshitha Hiremath,rakshitha.cvf05@example.edu,8851238401,CV,Associate Professor,6,CV15;CV13
+CVF06,Dr. Lohith Pai,lohith.cvf06@example.edu,8848355093,CV,Associate Professor,6,CV31;CV14
+CVF07,Prof. Ayesha Kattimani,ayesha.cvf07@example.edu,8158426864,CV,Assistant Professor,8,CV32;CV15
+CVF08,Prof. Akash Talawar,akash.cvf08@example.edu,8785887456,CV,Assistant Professor,8,CV33;CV31
+CVF09,Dr. Vishal Desai,vishal.cvf09@example.edu,7705582283,CV,Assistant Professor,8,CV34;CV32
+CVF10,Dr. Shruthi Naik,shruthi.cvf10@example.edu,9420587207,CV,Assistant Professor,8,CV35;CV33
+CVF11,Dr. Nayana Bhat,nayana.cvf11@example.edu,7913150436,CV,Assistant Professor,8,CV51;CV34
+CVF12,Prof. Nisarga Malagi,nisarga.cvf12@example.edu,9718032751,CV,Assistant Professor,8,CV52;CV35
+CVF13,Dr. Rachana Halli,rachana.cvf13@example.edu,8727725315,CV,Assistant Professor,8,CV53
+CVF14,Prof. Abhishek Kadam,abhishek.cvf14@example.edu,6952803042,CV,Assistant Professor,8,CV54
+CVF15,Prof. Sindhu Shetty,sindhu.cvf15@example.edu,6608335866,CV,Assistant Professor,8,CV71
+CVF16,Dr. Harsha Kumar,harsha.cvf16@example.edu,7023364612,CV,Assistant Professor,8,CV72
+CVF17,Prof. Kiran Biradar,kiran.cvf17@example.edu,6114182889,CV,Assistant Professor,8,CV73
+CVF18,Prof. Bharath Hiremath,bharath.cvf18@example.edu,6354123900,CV,Assistant Professor,8,CV74

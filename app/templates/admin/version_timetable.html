@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, version_tabs, version_header, lifecycle, stat %}
+{% block title %}Timetable · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v, latest) }}
+<div class="mb-3">{{ lifecycle(v.status if v.status != 'SUPERSEDED' else 'GENERATED') }}{% if v.status == 'SUPERSEDED' %}<span class="badge-status badge-secondary ms-2">superseded — read-only history</span>{% endif %}</div>
+{{ version_tabs(v, 'timetable') }}
+{% set dept_codes = s.departments|map(attribute='code')|list %}
+{% set editable = v.status != 'SUPERSEDED' and latest and latest.id == v.id %}
+{% if stats %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-2">{{ stat(stats.exams, 'Exams scheduled', 'bi-calendar-check', 'indigo') }}</div>
+  <div class="col-6 col-xl-2">{{ stat(stats.slots_used ~ '/' ~ slots|length, 'Slots used', 'bi-clock', 'teal') }}</div>
+  <div class="col-6 col-xl-2">{{ stat(stats.rooms_allocated, 'Room allocations', 'bi-door-open', 'blue') }}</div>
+  <div class="col-6 col-xl-2">{{ stat(stats.seats, 'Seats assigned', 'bi-grid-3x3-gap', 'green') }}</div>
+  <div class="col-6 col-xl-2">{{ stat(stats.duties, 'Invigilation duties', 'bi-person-video3', 'amber') }}</div>
+  <div class="col-6 col-xl-2">{{ stat(stats.gaps.avg_min_gap_days if stats.gaps and stats.gaps.avg_min_gap_days is not none else '—', 'Avg min gap (days)', 'bi-arrows-expand', 'indigo', (stats.gaps.students_back_to_back if stats.gaps else 0) ~ ' same-day pairs') }}</div>
+</div>{% endif %}
+{% if stats.fallback %}<div class="issue warning"><i class="bi bi-exclamation-triangle-fill"></i><div><b>Strategy fallback:</b> the spread strategy could not place every examination, so ECAS used compact scheduling.</div></div>{% endif %}
+{% if stats.relaxed_exams %}<div class="issue warning"><i class="bi bi-exclamation-triangle-fill"></i><div><b>Seating gap relaxed</b> (best-effort policy) for: {{ stats.relaxed_exams|join(', ') }}. Those rooms are seated densely and are reported on the validation page.</div></div>{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <div class="seat-legend">{% for c in dept_codes %}<span style="--g:{{ ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'][loop.index0 % 6] }}">{{ c }}</span>{% endfor %}
+    <span style="--g:var(--warning)">Locked</span></div>
+  {% if editable %}<div class="small text-muted"><i class="bi bi-arrows-move me-1"></i>Drag an exam to another slot. Green = conflict-free. {% if v.status in ['APPROVED','PUBLISHED'] %}<b>Moves create a new revision.</b>{% endif %}</div>{% endif %}
+</div>
+<div class="tt-grid" id="tt" data-check-url="{{ url_for('admin.move_check', vid=v.id) }}">
+{% for d, day_slots in days %}
+  <div class="tt-day"><div class="tt-day-h"><span class="d">{{ d.strftime('%d %b') }}</span><span class="w">{{ d.strftime('%A') }}</span></div>
+  {% for slot in day_slots %}
+    <div class="tt-slot" data-slot="{{ slot.id }}" data-label="{{ slot.display }}">
+      <div class="tt-slot-h"><span>{{ slot.label }} · {{ slot.start_time|t }}–{{ slot.end_time|t }}</span><span>{{ by_slot.get(slot.id, [])|length }} exam(s)</span></div>
+      {% for e in by_slot.get(slot.id, [])|sort(attribute='exam.subject.code') %}{% set ex = e.exam %}
+        <div class="exam-pill {{ 'locked' if ex.is_locked }}" data-dept="{{ dept_codes.index(ex.subject.department.code) if ex.subject.department.code in dept_codes else 5 }}"
+             draggable="{{ 'true' if editable and not ex.is_locked else 'false' }}" data-exam="{{ ex.id }}" data-code="{{ ex.subject.code }}" data-slot="{{ slot.id }}">
+          <div class="d-flex justify-content-between"><span class="code">{{ ex.subject.code }}</span>{% if ex.is_locked %}<i class="bi bi-lock-fill text-warning" title="Locked"></i>{% endif %}</div>
+          <div class="nm">{{ ex.subject.name }}</div>
+          <div class="meta"><i class="bi bi-people"></i> {{ counts.get(ex.id, 0) }} · <i class="bi bi-door-open"></i> {{ rooms.get(ex.id, [])|sort|join(', ') or '—' }} · {{ ex.duration_min }}m</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}</div>
+{% endfor %}
+</div>
+<form id="move-form" method="post" action="{{ url_for('admin.move_exam', vid=v.id) }}" class="d-none">{{ csrf() }}<input name="exam_id"><input name="slot_id"></form>
+
+{% if editable %}
+<div class="card-x mt-3"><div class="card-h"><h2><i class="bi bi-arrow-left-right"></i>Manual adjustment</h2><span class="small text-muted">Keyboard-accessible alternative to drag &amp; drop</span></div>
+  <div class="card-b"><form method="post" action="{{ url_for('admin.move_exam', vid=v.id) }}" class="row g-2 align-items-end">{{ csrf() }}
+    <div class="col-md-5"><label class="form-label">Examination</label><select class="form-select" name="exam_id" required>
+      {% for slot in slots %}{% for e in by_slot.get(slot.id, [])|sort(attribute='exam.subject.code') %}<option value="{{ e.exam.id }}">{{ e.exam.subject.code }} – {{ e.exam.subject.name }} (now {{ slot.short }}){{ ' · locked' if e.exam.is_locked }}</option>{% endfor %}{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label">Move to slot</label><select class="form-select" name="slot_id" required>{% for slot in slots %}<option value="{{ slot.id }}">{{ slot.display }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" data-loading="Checking…"><i class="bi bi-shield-check me-1"></i>Check &amp; move</button></div>
+    <div class="col-12 form-text">Before accepting, ECAS checks student conflicts, slot duration, daily limit, room availability and capacity, locks, and invigilator availability, then re-validates the whole schedule. Invalid moves are rejected with the reason.</div>
+  </form></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if editable %}<script>ECAS.timetable(document.getElementById("tt"));</script>{% endif %}{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% from "macros.html" import version_tabs, version_header, empty %}
+{% block title %}Seating lists · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v) }}
+{{ version_tabs(v, 'list') }}
+<div class="card-x"><div class="card-h">
+  <form class="d-flex flex-wrap gap-2" method="get">
+    <select class="form-select" name="order" style="width:auto" onchange="this.form.submit()">
+      {% for k, l in [('room','Room-wise'),('subject','Subject-wise'),('department','Department-wise'),('student','Student-wise')] %}<option value="{{ k }}" {{ 'selected' if order == k }}>{{ l }}</option>{% endfor %}</select>
+    <select class="form-select" name="department_id" style="width:auto" onchange="this.form.submit()"><option value="">All departments</option>
+      {% for d in depts %}<option value="{{ d.id }}" {{ 'selected' if dept == d.id }}>{{ d.code }}</option>{% endfor %}</select>
+    <select class="form-select" name="subject_id" style="width:auto" onchange="this.form.submit()"><option value="">All subjects</option>
+      {% for x in subjects %}<option value="{{ x.id }}" {{ 'selected' if subj == x.id }}>{{ x.code }}</option>{% endfor %}</select>
+    <div class="search-box"><i class="bi bi-search"></i><input class="form-control" name="q" value="{{ q }}" placeholder="USN or name"></div>
+    <button class="btn btn-ghost">Apply</button></form>
+  {% set kind = {'room':'seating_room','subject':'seating_subject','department':'seating_department','student':'seating_student'}[order] %}
+  <div class="d-flex gap-2"><span class="chip">{{ total }} seats</span>
+    <a class="btn btn-sm btn-soft" href="{{ url_for('admin.report_download', kind=kind, fmt='pdf', version_id=v.id, department_id=dept or '', subject_id=subj or '') }}"><i class="bi bi-file-pdf"></i> PDF</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.report_download', kind=kind, fmt='xlsx', version_id=v.id, department_id=dept or '', subject_id=subj or '') }}"><i class="bi bi-file-excel"></i> Excel</a></div>
+</div>
+<div class="card-b p0"><div class="table-wrap tall"><table class="table-x"><thead><tr><th>USN</th><th>Name</th><th>Dept</th><th>Sec</th><th>Subject</th><th>Date</th><th>Time</th><th>Room</th><th>Floor</th><th>Row</th><th>Col</th><th>Seat</th></tr></thead><tbody>
+{% for seat, st, sub, slot, room, d in rows %}<tr><td class="mono">{{ st.usn }}</td><td>{{ st.name }}</td><td>{{ d.code }}</td><td>{{ st.section }}</td><td class="mono">{{ sub.code }}</td>
+  <td class="text-nowrap">{{ slot.exam_date|d }}</td><td class="mono">{{ slot.start_time|t }}</td><td class="mono fw-700">{{ room.room_number }}</td><td>{{ room.floor }}</td><td>{{ seat.row_no }}</td><td>{{ seat.col_no }}</td>
+  <td><span class="chip mono">{{ seat.seat_label }}</span></td></tr>
+{% else %}<tr><td colspan="12">{{ empty('No seats match.') }}</td></tr>{% endfor %}
+</tbody></table></div>{% if total > rows|length %}<div class="p-2 small text-muted">Showing {{ rows|length }} of {{ total }}; download the report for the full list.</div>{% endif %}</div></div>
+{% endblock %}

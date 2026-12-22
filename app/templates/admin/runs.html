@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% from "macros.html" import session_tabs, empty %}
+{% block title %}Generation log · {{ s.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a>{% endblock %}
+{% block content %}
+{{ session_tabs(s, 'runs') }}
+<div class="card-x"><div class="card-b p0"><table class="table-x"><thead><tr><th>When</th><th>Operation</th><th>Result</th><th>Strategy</th><th>Message</th><th>Time</th><th>By</th></tr></thead><tbody>
+{% for r in items %}<tr><td class="text-nowrap small">{{ r.created_at|dt }}</td><td><a class="fw-600" href="{{ url_for('admin.run_detail', rid=r.id) }}">{{ r.run_type|replace('_',' ')|title }}</a></td>
+  <td>{% if r.success %}<span class="badge-status badge-success"><i class="bi bi-check"></i>Success</span>{% else %}<span class="badge-status badge-danger"><i class="bi bi-x"></i>Rejected</span>{% endif %}</td>
+  <td class="small">{{ r.strategy_requested or '' }}{% if r.strategy_used and r.strategy_used != r.strategy_requested %} → {{ r.strategy_used }}{% endif %}</td>
+  <td class="small">{{ r.message|truncate(140) }}</td><td class="small mono">{{ r.duration_ms ~ ' ms' if r.duration_ms is not none else '' }}</td><td class="small">{{ r.created_by.username if r.created_by else 'system' }}</td></tr>
+{% else %}<tr><td colspan="7">{{ empty('No attempts yet.', 'bi-activity') }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

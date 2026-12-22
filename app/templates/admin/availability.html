@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, session_tabs, empty %}
+{% block title %}Faculty availability · {{ s.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a>{% endblock %}
+{% block content %}
+{{ session_tabs(s, 'availability') }}
+{% if not s.slots %}<div class="card-x">{{ empty('Add slots first.', 'bi-clock') }}</div>{% else %}
+<form method="post">{{ csrf() }}
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-person-check"></i>Availability matrix <span class="chip">{{ unavailable|length }} unavailable</span></h2>
+  <div class="d-flex gap-2 align-items-center flex-wrap"><span class="small"><span class="av-cell" style="width:20px;height:20px"><i class="bi bi-check-lg"></i></span> available</span>
+    <span class="small"><span class="av-cell off" style="width:20px;height:20px"><i class="bi bi-x-lg"></i></span> unavailable</span>
+    <input class="form-control form-control-sm" name="reason" placeholder="Reason for newly marked cells" style="width:240px">
+    <button class="btn btn-primary btn-sm"><i class="bi bi-check-lg me-1"></i>Save availability</button></div></div>
+  <div class="card-b p0"><div class="table-wrap tall"><table class="table-x avail-table">
+    <thead><tr><th>Faculty</th>{% for x in s.slots %}<th title="{{ x.display }}">{{ x.exam_date.strftime('%d %b') }}<br><span class="fw-normal">{{ x.label }}</span></th>{% endfor %}</tr></thead>
+    <tbody>{% for f in faculty %}<tr class="{{ 'opacity-50' if not f.is_active }}">
+      <td class="text-nowrap"><button type="button" class="btn btn-sm btn-link p-0 me-1" data-av-row="{{ f.id }}" title="Toggle whole row"><i class="bi bi-arrow-left-right"></i></button>
+        <span class="mono fw-700">{{ f.faculty_code }}</span> <span class="small">{{ f.name }}</span>{% if not f.is_active %} <span class="chip">inactive</span>{% endif %}</td>
+      {% for x in s.slots %}{% set off = (f.id, x.id) in unavailable %}
+      <td><label class="av-cell {{ 'off' if off }}" data-row="{{ f.id }}" title="{{ reasons.get((f.id, x.id)) or '' }}"><input type="checkbox" name="u_{{ f.id }}_{{ x.id }}" {{ 'checked' if off }}><i class="bi {{ 'bi-x-lg' if off else 'bi-check-lg' }}"></i></label></td>{% endfor %}
+    </tr>{% endfor %}</tbody></table></div></div></div>
+</form>{% endif %}
+{% endblock %}

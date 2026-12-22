@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% from "macros.html" import stat, empty, notif_icon, date_tile %}
+{% block title %}Exam cell dashboard{% endblock %}
+{% block content %}
+{% set st = d.stats %}
+<div class="hero mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
+    <div>
+      <div class="small-caps">{{ now.strftime('%A, %d %B %Y') }}</div>
+      <h1>Examination cell overview</h1>
+      <p>{% if d.focus %}<b>{{ d.focus[0].name }}</b> is at <b>{{ d.focus[1].status|lower }}</b> (v{{ d.focus[1].version_no }}).{% else %}No schedule generated yet. Create a session to begin.{% endif %}</p>
+    </div>
+    <div class="hero-actions d-flex gap-2 flex-wrap">
+      <a class="btn btn-light fw-700" href="{{ url_for('admin.session_form') }}"><i class="bi bi-plus-lg me-1"></i>New session</a>
+      <a class="btn btn-outline-light-x" href="{{ url_for('admin.sessions') }}"><i class="bi bi-calendar-week me-1"></i>Sessions</a>
+      <a class="btn btn-outline-light-x" href="{{ url_for('admin.reports') }}"><i class="bi bi-file-earmark-arrow-down me-1"></i>Reports</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{{ stat(st.students, 'Active students', 'bi-mortarboard', 'indigo') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.faculty, 'Active faculty', 'bi-person-workspace', 'teal') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.departments, 'Departments', 'bi-building', 'blue') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.subjects, 'Subjects', 'bi-journal-bookmark', 'amber') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.sessions, 'Examination sessions', 'bi-calendar-week', 'indigo') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.rooms, 'Examination rooms', 'bi-door-open', 'teal', d.available_rooms ~ ' available now') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.scheduled_exams, 'Scheduled exams', 'bi-calendar-check', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(st.duties, 'Invigilation duties', 'bi-person-video3', 'blue') }}</div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-8">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-kanban"></i>Scheduling status</h2>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.sessions') }}">All sessions</a></div>
+      <div class="card-b p0"><div class="table-wrap"><table class="table-x">
+        <thead><tr><th>Session</th><th>Exams</th><th>Slots</th><th>Version</th><th>Validation</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for row in d.session_status %}
+          {% set val = row.version.validation if row.version else None %}
+          <tr><td><a class="fw-600" href="{{ url_for('admin.session_detail', sid=row.session.id) }}">{{ row.session.name }}</a>
+            <div class="text-muted small">{{ row.session.start_date|d }} – {{ row.session.end_date|d }}</div></td>
+            <td>{{ row.exams }}</td><td>{{ row.slots }}</td>
+            <td>{% if row.version %}<a href="{{ url_for('admin.version_detail', vid=row.version.id) }}">v{{ row.version.version_no }}</a>{% else %}—{% endif %}</td>
+            <td>{% if val %}{% if val.valid %}<span class="badge-status badge-success"><i class="bi bi-shield-check"></i>0 violations</span>
+                {% else %}<span class="badge-status badge-danger"><i class="bi bi-shield-x"></i>{{ val.total_violations }} violations</span>{% endif %}
+                {% else %}<span class="text-muted small">Not validated</span>{% endif %}</td>
+            <td>{{ row.status|status_badge }}</td></tr>
+        {% else %}<tr><td colspan="6">{{ empty('No examination sessions yet.', 'bi-calendar-plus') }}</td></tr>{% endfor %}
+        </tbody></table></div></div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-shield-check"></i>Validation status</h2>
+      {% if d.focus %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin.validation', vid=d.focus[1].id) }}">Report</a>{% endif %}</div>
+      <div class="card-b">
+      {% if d.validation %}
+        <div class="val-hero {{ 'ok' if d.validation.valid else 'bad' }} mb-3 p-3">
+          <div class="big" style="width:46px;height:46px;font-size:1.4rem"><i class="bi {{ 'bi-check-lg' if d.validation.valid else 'bi-x-lg' }}"></i></div>
+          <div><div class="fw-800">{{ d.validation.status }}</div><div class="small text-muted">{{ d.focus[0].name }} · v{{ d.focus[1].version_no }}</div></div></div>
+        {% for k, n in d.validation.counts.items() %}
+          <div class="d-flex justify-content-between small py-1 border-bottom"><span>{{ d.validation.labels[k] }}</span>
+            <span class="fw-700 mono {{ 'text-success' if n == 0 else 'text-danger' }}">{{ n }}</span></div>
+        {% endfor %}
+      {% else %}{{ empty('No validated schedule yet.', 'bi-shield') }}{% endif %}
+      </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-7">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-pie-chart"></i>Room utilisation <span class="text-muted small fw-normal">— seated ÷ usable seats under the seating policy</span></h2></div>
+      <div class="card-b">{% if d.utilization %}
+        <div class="chart-box"><canvas id="ch-util" aria-label="Room utilisation chart" data-chart='{{ {"labels": d.utilization|map(attribute="room")|list, "data": d.utilization|map(attribute="usable_utilization")|list, "max": 100, "suffix": "% of usable seats"}|tojson|forceescape }}'></canvas></div>
+        <details class="mt-2 small"><summary class="text-muted">Table view</summary><table class="table table-sm mt-2"><thead><tr><th>Room</th><th>Exam sittings</th><th>Seated</th><th>Usable</th><th>Utilisation</th></tr></thead>
+          <tbody>{% for u in d.utilization %}<tr><td>{{ u.room }}</td><td>{{ u.sessions }}</td><td>{{ u.seated }}</td><td>{{ u.usable }}</td><td>{{ u.usable_utilization }}%</td></tr>{% endfor %}</tbody></table></details>
+      {% else %}{{ empty('Generate a schedule to see utilisation.', 'bi-bar-chart') }}{% endif %}</div></div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-person-video3"></i>Faculty workload</h2>
+      {% if d.workload %}<span class="text-muted small">min {{ d.workload|map(attribute='duties')|min }} · max {{ d.workload|map(attribute='duties')|max }} duties</span>{% endif %}</div>
+      <div class="card-b">{% if d.workload %}
+        <div class="chart-box"><canvas id="ch-work" aria-label="Faculty workload chart" data-chart='{{ {"labels": d.workload|map(attribute="faculty.faculty_code")|list, "data": d.workload|map(attribute="duties")|list, "suffix": " duties", "thick": 14}|tojson|forceescape }}'></canvas></div>
+      {% else %}{{ empty('No duties allocated yet.', 'bi-people') }}{% endif %}</div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-calendar-event"></i>Upcoming examinations</h2></div>
+      <div class="card-b">
+        {% if d.next_slot %}<div class="d-flex gap-2 mb-3"><span class="chip"><i class="bi bi-door-open"></i>{{ d.next_slot.free_rooms }} rooms free</span>
+          <span class="chip"><i class="bi bi-person-check"></i>{{ d.next_slot.free_faculty }} faculty free</span><span class="chip">next slot {{ d.next_slot.slot.short }}</span></div>{% endif %}
+        {% for u in d.upcoming %}
+        <div class="d-flex gap-3 align-items-center mb-2">{{ date_tile(u.slot.exam_date) }}
+          <div class="min-w-0"><div class="fw-700 mono small">{{ u.subject.code }}</div><div class="small text-truncate">{{ u.subject.name }}</div>
+            <div class="text-muted" style="font-size:.72rem">{{ u.slot.start_time|t }}–{{ u.slot.end_time|t }} · {{ u.status|lower }}</div></div></div>
+        {% else %}{{ empty('No upcoming examinations.', 'bi-calendar') }}{% endfor %}
+      </div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-cpu"></i>Recent generations</h2></div>
+      <div class="card-b"><ul class="timeline">
+        {% for r in d.recent_runs %}<li><a href="{{ url_for('admin.run_detail', rid=r.id) }}" class="fw-600 {{ 'text-success' if r.success else 'text-danger' }}">
+          <i class="bi {{ 'bi-check-circle' if r.success else 'bi-x-circle' }}"></i> {{ r.run_type|replace('_',' ')|title }}</a>
+          <div class="small text-muted text-truncate" title="{{ r.message }}">{{ r.message }}</div><div class="when">{{ r.created_at|dt }}{% if r.duration_ms %} · {{ r.duration_ms }} ms{% endif %}</div></li>
+        {% else %}<li class="text-muted">No generation runs yet.</li>{% endfor %}
+      </ul></div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-bell"></i>Alerts</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('common.notifications') }}">All</a></div>
+      <div class="card-b p0">{% for n in d.alerts %}<div class="notif">{{ notif_icon(n.category) }}<div class="min-w-0"><div class="fw-600 small">{{ n.title }}</div><div class="text-muted" style="font-size:.75rem">{{ n.message|truncate(90) }}</div></div></div>
+        {% else %}<div class="p-3 text-muted small"><i class="bi bi-check2-circle text-success me-1"></i>No unread alerts.</div>{% endfor %}</div></div>
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-clock-history"></i>Recent activity</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.audit') }}">Audit log</a></div>
+      <div class="card-b"><ul class="timeline">{% for a in d.activities[:6] %}<li><span class="fw-600">{{ a.action }}</span> <span class="text-muted">by {{ a.username or 'system' }}</span><div class="when">{{ a.created_at|dt }}</div></li>{% endfor %}</ul></div></div>
+  </div>
+</div>
+{% endblock %}

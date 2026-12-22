@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ 'Edit' if obj else 'Add' }} {{ res.singular|lower }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.crud_list', key=res.key) }}">{{ res.title }}</a> · {{ 'Edit' if obj else 'New' }}{% endblock %}
+{% block content %}
+<div class="card-x" style="max-width:920px">
+  <div class="card-h"><h2><i class="bi {{ res.icon }}"></i>{{ 'Edit' if obj else 'New' }} {{ res.singular|lower }}</h2></div>
+  <div class="card-b">
+    {% if errors.get('__all__') %}<div class="issue error"><i class="bi bi-exclamation-octagon"></i><div>{{ errors['__all__'] }}</div></div>{% endif %}
+    <form method="post" class="row g-3" novalidate>{{ csrf() }}
+      {% for f in res.fields %}
+        {% set err = errors.get(f.name) %}
+        {% if f.type == 'bool' %}
+          <div class="col-md-{{ f.col }} d-flex align-items-end"><div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="f-{{ f.name }}" name="{{ f.name }}" {{ 'checked' if values.get(f.name) }}>
+            <label class="form-check-label fw-600" for="f-{{ f.name }}">{{ f.label }}</label></div></div>
+        {% elif f.type == 'multiselect' %}
+          <div class="col-md-{{ f.col }}"><label class="form-label" for="f-{{ f.name }}">{{ f.label }}</label>
+            <select multiple size="8" class="form-select {{ 'is-invalid' if err }}" id="f-{{ f.name }}" name="{{ f.name }}">
+              {% for v, l in choices[f.name] %}<option value="{{ v }}" {{ 'selected' if v in (values.get(f.name) or []) }}>{{ l }}</option>{% endfor %}
+            </select>
+            <div class="form-text">{{ f.help or '' }} Hold Ctrl / ⌘ to select several.</div>
+            {% if err %}<div class="invalid-msg">{{ err }}</div>{% endif %}</div>
+        {% else %}
+          <div class="col-md-{{ f.col }}"><label class="form-label" for="f-{{ f.name }}">{{ f.label }}{% if f.required %} <span class="text-danger">*</span>{% endif %}</label>
+          {% if f.type == 'select' %}
+            <select class="form-select {{ 'is-invalid' if err }}" id="f-{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }}>
+              <option value="">Choose…</option>
+              {% for v, l in choices[f.name] %}<option value="{{ v }}" {{ 'selected' if values.get(f.name)|string == v|string }}>{{ l }}</option>{% endfor %}
+            </select>
+          {% else %}
+            <input class="form-control {{ 'is-invalid' if err }}" id="f-{{ f.name }}" name="{{ f.name }}"
+              type="{{ 'number' if f.type == 'int' else ('email' if f.type == 'email' else 'text') }}"
+              value="{{ values.get(f.name) if values.get(f.name) is not none else '' }}"
+              {% if f.max_len %}maxlength="{{ f.max_len }}"{% endif %} {% if f.min is not none %}min="{{ f.min }}"{% endif %} {% if f.max is not none %}max="{{ f.max }}"{% endif %} {{ 'required' if f.required }}>
+          {% endif %}
+          {% if f.help %}<div class="form-text">{{ f.help }}</div>{% endif %}
+          {% if err %}<div class="invalid-msg">{{ err }}</div>{% endif %}</div>
+        {% endif %}
+      {% endfor %}
+      <div class="col-12 d-flex gap-2 pt-2 border-top mt-4">
+        <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save {{ res.singular|lower }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('admin.crud_list', key=res.key) }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

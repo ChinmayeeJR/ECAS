@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, pager, empty %}
+{% block title %}{{ res.title }}{% endblock %}
+{% block crumbs %}Master data · {{ res.title }}{% endblock %}
+{% block content %}
+<div class="card-x">
+  <div class="card-h">
+    <form class="d-flex flex-wrap gap-2 align-items-center flex-grow-1" method="get">
+      <div class="search-box" style="min-width:240px"><i class="bi bi-search"></i>
+        <input class="form-control" name="q" value="{{ term }}" placeholder="Search {{ res.title|lower }}…" aria-label="Search"></div>
+      {% for name, label, choices in res.filters %}
+        <select class="form-select" name="{{ name }}" style="max-width:220px" onchange="this.form.submit()">
+          <option value="">All {{ label|lower }}s</option>
+          {% for v, l in choices() %}<option value="{{ v }}" {{ 'selected' if active_filters.get(name) == v }}>{{ l }}</option>{% endfor %}
+        </select>
+      {% endfor %}
+      {% if res.status_field %}
+      <select class="form-select" name="status" style="max-width:160px" onchange="this.form.submit()">
+        <option value="">Any status</option>
+        {% if res.status_field == 'status' %}{% for s_ in statuses %}<option value="{{ s_ }}" {{ 'selected' if status == s_ }}>{{ s_|title }}</option>{% endfor %}
+        {% else %}<option value="active" {{ 'selected' if status=='active' }}>Active</option><option value="inactive" {{ 'selected' if status=='inactive' }}>Inactive</option>{% endif %}
+      </select>{% endif %}
+      <button class="btn btn-ghost"><i class="bi bi-funnel me-1"></i>Apply</button>
+      {% if term or active_filters or status %}<a class="btn btn-link" href="{{ url_for('admin.crud_list', key=res.key) }}">Reset</a>{% endif %}
+    </form>
+    <div class="d-flex gap-2">
+      {% if res.key in ['students','faculty','subjects','rooms'] %}<a class="btn btn-ghost" href="{{ url_for('admin.import_center') }}"><i class="bi bi-cloud-arrow-up me-1"></i>Import</a>{% endif %}
+      <a class="btn btn-primary" href="{{ url_for('admin.crud_form', key=res.key) }}"><i class="bi bi-plus-lg me-1"></i>Add {{ res.singular|lower }}</a>
+    </div>
+  </div>
+  <div class="card-b p0">
+    <div class="table-wrap"><table class="table-x">
+      <thead><tr>{% for label, _ in res.columns %}<th>{{ label }}</th>{% endfor %}<th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for obj in page.items %}
+        <tr>{% for _, fn in res.columns %}<td>{{ fn(obj) }}</td>{% endfor %}
+          <td class="text-end text-nowrap">
+            {% if res.detail %}<a class="btn btn-sm btn-ghost" href="{{ url_for(res.detail, sid=obj.id) }}" title="Details"><i class="bi bi-eye"></i></a>{% endif %}
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.crud_form', key=res.key, oid=obj.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+            {% if res.status_field %}
+            {% set is_on = obj.is_active if res.status_field == 'is_active' else obj.status == 'ACTIVE' %}
+            <form class="d-inline" method="post" action="{{ url_for('admin.crud_toggle', key=res.key, oid=obj.id) }}" data-confirm="{{ 'Deactivate' if is_on else 'Activate' }} this {{ res.singular|lower }}?">{{ csrf() }}
+              <button class="btn btn-sm {{ 'btn-ghost text-danger' if is_on else 'btn-soft' }}" title="{{ 'Deactivate' if is_on else 'Activate' }}"><i class="bi {{ 'bi-pause-circle' if is_on else 'bi-play-circle' }}"></i></button></form>
+            {% endif %}
+          </td></tr>
+      {% else %}
+        <tr><td colspan="{{ res.columns|length + 1 }}">{{ empty('No ' ~ res.title|lower ~ ' match your filters.', res.icon) }}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {{ pager(page, 'admin.crud_list') }}
+  </div>
+</div>
+{% endblock %}

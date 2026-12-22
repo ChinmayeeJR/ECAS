@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% from "macros.html" import stat, empty, date_tile, notif_icon %}
+{% block title %}My examinations{% endblock %}
+{% block content %}
+<div class="hero mb-4"><div class="d-flex flex-wrap justify-content-between gap-3 align-items-center position-relative" style="z-index:1">
+  <div><div class="small-caps">{{ student.usn }} · {{ student.department.code }} · Semester {{ student.semester.number }}{{ student.section }}</div>
+    <h1>{{ student.name }}</h1>
+    <p>{% if upcoming %}Your next exam is <b>{{ upcoming[0][3].code }}</b> on <b>{{ upcoming[0][4].exam_date.strftime('%A, %d %B') }}</b> at {{ upcoming[0][4].start_time|t }} in room <b>{{ upcoming[0][5].room_number }}</b>, seat <b>{{ upcoming[0][1].seat_label }}</b>.
+      {% elif versions %}You have no upcoming examinations.{% else %}Your timetable has not been published yet. You will be notified when it is.{% endif %}</p></div>
+  {% if versions %}<div class="hero-actions d-flex gap-2"><a class="btn btn-light fw-700" href="{{ url_for('student.hall_ticket') }}"><i class="bi bi-ticket-perforated me-1"></i>Hall ticket</a>
+    <a class="btn btn-outline-light-x" href="{{ url_for('student.timetable_pdf') }}"><i class="bi bi-download me-1"></i>Timetable PDF</a></div>{% endif %}
+</div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">{{ stat(total, 'Examinations scheduled', 'bi-journal-check', 'indigo') }}</div>
+  <div class="col-md-4">{{ stat(upcoming|length, 'Upcoming', 'bi-hourglass-split', 'teal') }}</div>
+  <div class="col-md-4">{{ stat(student.registrations|length, 'Registered subjects', 'bi-journal-bookmark', 'blue') }}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-calendar-event"></i>Upcoming examinations</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('student.timetable') }}">Full timetable</a></div>
+    <div class="card-b vstack gap-2">{% for v, seat, s, subj, slot, room, dept in upcoming %}
+      <div class="exam-card">{{ date_tile(slot.exam_date) }}<div class="flex-grow-1 min-w-0"><div class="fw-700"><span class="mono">{{ subj.code }}</span> · {{ subj.name }}</div>
+        <div class="small text-muted"><i class="bi bi-clock me-1"></i>{{ slot.start_time|t }}–{{ slot.end_time|t }} · <i class="bi bi-geo-alt me-1"></i>{{ room.building }}, floor {{ room.floor }}</div></div>
+        <div class="text-end"><div class="small text-muted">Room / seat</div><div class="fw-800 mono">{{ room.room_number }} · {{ seat.seat_label }}</div></div></div>
+    {% else %}{{ empty('No upcoming examinations.', 'bi-calendar-check') }}{% endfor %}</div></div></div>
+  <div class="col-lg-5">
+    <div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-megaphone"></i>Announcements</h2></div><div class="card-b p0">
+      {% for a in announcements %}<div class="notif"><span class="ni tone-indigo"><i class="bi bi-megaphone"></i></span><div><div class="fw-700 small">{{ a.title }}</div><div class="small text-muted">{{ a.body }}</div><div class="when small text-muted">{{ a.created_at|d }}</div></div></div>
+      {% else %}<div class="p-3 small text-muted">No announcements.</div>{% endfor %}</div></div>
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-bell"></i>Notifications</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('common.notifications') }}">All</a></div><div class="card-b p0">
+      {% for n in notes %}<div class="notif {{ 'unread' if not n.is_read }}">{{ notif_icon(n.category) }}<div><div class="fw-600 small">{{ n.title }}</div><div class="small text-muted">{{ n.message }}</div></div></div>
+      {% else %}<div class="p-3 small text-muted">No notifications.</div>{% endfor %}</div></div>
+  </div>
+</div>
+{% endblock %}

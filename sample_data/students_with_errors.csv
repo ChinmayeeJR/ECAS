@@ -1,0 +1,8 @@
+usn,name,email,phone,department_code,semester,section,academic_year,status
+1EC26CS301,Valid Student,valid@student.ecas.edu,9845020001,CSE,3,A,2026-27,ACTIVE
+1EC26CS301,Duplicate USN In File,dup@student.ecas.edu,9845020002,CSE,3,A,2026-27,ACTIVE
+1EC26CS303,Unknown Department,unk@student.ecas.edu,9845020003,CIV,3,A,2026-27,ACTIVE
+1EC26CS304,Bad Semester,bad@student.ecas.edu,9845020004,CSE,13,A,2026-27,ACTIVE
+1EC26CS305,Bad Email,not-an-email,9845020005,CSE,3,A,2026-27,ACTIVE
+,Missing USN,missing@student.ecas.edu,9845020006,CSE,3,A,2026-27,ACTIVE
+1EC25CS001,Already Exists In Database,exists@student.ecas.edu,9845020007,CSE,3,A,2026-27,ACTIVE

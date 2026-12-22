@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Examination sessions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="text-muted">Each session holds its slots, examinations, scheduling settings and the full version history of generated schedules.</div>
+  <a class="btn btn-primary" href="{{ url_for('admin.session_form') }}"><i class="bi bi-plus-lg me-1"></i>New session</a>
+</div>
+<div class="row g-3">
+{% for s in items %}
+  {% set v = s.latest_version %}
+  <div class="col-lg-6 col-xxl-4">
+    <a class="card-x lift d-block h-100 text-reset" href="{{ url_for('admin.session_detail', sid=s.id) }}"><div class="card-b">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="small-caps">{{ s.session_type|replace('_',' ') }} · {{ s.academic_year }}</span>{{ s.status|status_badge }}</div>
+      <div class="fw-700 fs-6 mb-1">{{ s.name }}</div>
+      <div class="text-muted small mb-3"><i class="bi bi-calendar3 me-1"></i>{{ s.start_date|d }} – {{ s.end_date|d }}</div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="chip"><i class="bi bi-journal-text"></i>{{ s.examinations|length }} exams</span>
+        <span class="chip"><i class="bi bi-clock"></i>{{ s.slots|length }} slots</span>
+        <span class="chip"><i class="bi bi-building"></i>{{ s.departments|map(attribute='code')|join(', ') }}</span>
+        <span class="chip"><i class="bi bi-layers"></i>Sem {{ s.semesters|map(attribute='number')|join(', ') }}</span>
+        {% if v %}<span class="chip"><i class="bi bi-git"></i>v{{ v.version_no }}</span>{% endif %}
+        {% if s.published_version %}<span class="chip" style="background:var(--success-50);color:var(--success)"><i class="bi bi-broadcast"></i>v{{ s.published_version.version_no }} live</span>{% endif %}
+      </div>
+    </div></a>
+  </div>
+{% else %}<div class="col-12"><div class="card-x">{{ empty('No sessions yet. Create the first examination session.', 'bi-calendar-plus') }}</div></div>{% endfor %}
+</div>
+{% endblock %}

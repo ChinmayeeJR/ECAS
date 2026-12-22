@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<div class="d-grid" style="min-height:100vh;place-items:center;background:var(--canvas)">
+  <div class="card-x text-center p-5" style="max-width:460px">
+    <div class="brand-mark mx-auto mb-3" style="width:56px;height:56px;font-size:1.4rem">{{ code }}</div>
+    <h1 class="h4 fw-700">{{ title }}</h1>
+    <p class="text-muted">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.index') }}"><i class="bi bi-house me-1"></i>Go to my dashboard</a>
+  </div>
+</div>
+{% endblock %}

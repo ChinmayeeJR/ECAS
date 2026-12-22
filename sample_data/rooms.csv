@@ -1,0 +1,4 @@
+room_number,building,floor,room_type,capacity,num_rows,num_cols
+D-101,Innovation Block,1,CLASSROOM,48,6,8
+D-102,Innovation Block,1,CLASSROOM,40,5,8
+D-201,Innovation Block,2,HALL,90,9,10

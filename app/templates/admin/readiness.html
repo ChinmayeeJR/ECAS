@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, session_tabs, stat %}
+{% block title %}Readiness · {{ s.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a>{% endblock %}
+{% block content %}
+{{ session_tabs(s, 'readiness') }}
+{% set m = r.metrics %}
+<div class="val-hero {{ 'ok' if r.status == 'READY' else 'bad' }} mb-3" {% if r.status == 'WARNINGS' %}style="background:var(--warning-50);border-color:#f1dca8"{% endif %}>
+  <div class="big" {% if r.status == 'WARNINGS' %}style="background:var(--warning)"{% endif %}><i class="bi {{ 'bi-check-lg' if r.status=='READY' else ('bi-exclamation-lg' if r.status=='WARNINGS' else 'bi-slash-circle') }}"></i></div>
+  <div class="flex-grow-1"><div class="fw-800 fs-5">{{ {'READY':'Ready to generate','WARNINGS':'Ready, with warnings','BLOCKED':'Blocked — a valid timetable cannot be produced'}[r.status] }}</div>
+    <div class="text-muted">{{ r.errors }} blocking issue(s) · {{ r.warnings }} warning(s)</div></div>
+  <form method="post" action="{{ url_for('admin.generate', sid=s.id) }}" class="d-flex gap-2">{{ csrf() }}
+    <select class="form-select" name="strategy" style="width:auto"><option value="spread" {{ 'selected' if s.strategy=='spread' }}>Spread</option><option value="compact" {{ 'selected' if s.strategy=='compact' }}>Compact</option></select>
+    <button class="btn btn-primary" data-loading="Generating…"><i class="bi bi-cpu me-1"></i>Generate</button></form>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ stat(m.exams, 'Total examinations', 'bi-journal-text', 'indigo') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.students, 'Students with exams', 'bi-mortarboard', 'teal') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.slots, 'Available slots', 'bi-clock', 'blue', m.days ~ ' day(s)') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.conflict_pairs, 'Conflicting exam pairs', 'bi-diagram-3', 'amber', 'graph density ' ~ m.density ~ '%') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.max_conflict_group, 'Max conflict group', 'bi-bounding-box', 'red', m.max_clique|join(', ')|truncate(40)) }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.dsatur_slots, 'Est. minimum slots (DSATUR)', 'bi-palette', 'indigo', 'lower bound ' ~ m.max_conflict_group) }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.usable_seats, 'Usable seats per slot', 'bi-door-open', 'teal', m.rooms ~ ' rooms · ' ~ m.physical_seats ~ ' physical') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(m.estimated_duties ~ ' / ' ~ m.duty_capacity, 'Duties needed / capacity', 'bi-person-video3', 'blue', m.faculty_active ~ ' active faculty') }}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-list-check"></i>Findings</h2></div><div class="card-b">
+    {% for i in r.issues %}<div class="issue {{ i.level }}"><i class="bi {{ {'error':'bi-x-octagon-fill','warning':'bi-exclamation-triangle-fill','info':'bi-info-circle-fill'}[i.level] }}"></i>
+      <div><div class="fw-600">{{ i.message }}</div>{% if i.fix %}<div class="small text-muted mt-1"><i class="bi bi-wrench me-1"></i>{{ i.fix }}</div>{% endif %}</div></div>
+    {% else %}<div class="issue info"><i class="bi bi-check-circle-fill" style="color:var(--success)"></i><div>No problems detected. All data needed for scheduling is present.</div></div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-clipboard-data"></i>Inputs</h2></div><div class="card-b">
+    <dl class="kv"><dt>Largest exam</dt><dd>{{ m.largest_exam }}</dd><dt>Seat demand (all exams)</dt><dd>{{ m.seat_demand }}</dd>
+      <dt>Max exams / student</dt><dd>{{ m.max_exams_per_student }}</dd><dt>Graph components</dt><dd>{{ m.components }}</dd>
+      <dt>Unavailability marks</dt><dd>{{ m.unavailable_marks }}</dd><dt>Daily limit</dt><dd>{{ s.max_exams_per_day or 'none' }}</dd>
+      <dt>Seating policy</dt><dd>gap {{ s.seating_policy.same_subject_gap }}, {{ s.seating_policy.enforcement|replace('_',' ') }}</dd></dl>
+    <p class="small text-muted mt-3 mb-0">The minimum-slot estimate uses plain DSATUR colouring of the conflict graph (an upper bound) and the largest clique found, which is a lower bound because every exam in a clique needs its own slot.</p>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, pager, empty %}
+{% block title %}User accounts{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-9"><div class="card-x"><div class="card-h">
+    <form class="d-flex gap-2 flex-wrap" method="get">
+      <div class="search-box"><i class="bi bi-search"></i><input class="form-control" name="q" value="{{ term }}" placeholder="Username or name"></div>
+      <select class="form-select" name="role" style="width:auto" onchange="this.form.submit()"><option value="">All roles</option>
+        {% for r in ['admin','faculty','student'] %}<option value="{{ r }}" {{ 'selected' if role == r }}>{{ r|title }}</option>{% endfor %}</select>
+      <button class="btn btn-ghost">Search</button></form></div>
+    <div class="card-b p0"><div class="table-wrap"><table class="table-x"><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Last sign-in</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+    {% for u in page.items %}<tr><td class="mono fw-700">{{ u.username }}</td><td>{{ u.full_name }}</td><td><span class="chip">{{ u.role_name|title }}</span></td>
+      <td class="small">{{ u.last_login_at|dt }}</td>
+      <td>{% if not u.active %}<span class="badge-status badge-secondary">Disabled</span>{% elif u.locked_until and u.locked_until > utcnow() %}<span class="badge-status badge-warning"><i class="bi bi-lock"></i>Locked</span>{% else %}<span class="badge-status badge-success">Active</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        {% for action, label, icon in [('reset','Reset password','bi-key'),('unlock','Unlock','bi-unlock'),('toggle','Enable / disable','bi-power')] %}
+        <form class="d-inline" method="post" action="{{ url_for('admin.user_action', uid=u.id) }}" data-confirm="{{ label }} for {{ u.username }}?">{{ csrf() }}<input type="hidden" name="action" value="{{ action }}">
+          <button class="btn btn-sm btn-ghost" title="{{ label }}"><i class="bi {{ icon }}"></i></button></form>{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="6">{{ empty('No users.') }}</td></tr>{% endfor %}
+    </tbody></table></div>{{ pager(page, 'admin.users') }}</div></div></div>
+  <div class="col-xl-3"><div class="card-x"><div class="card-h"><h2><i class="bi bi-person-plus"></i>New administrator</h2></div><div class="card-b">
+    <form method="post" action="{{ url_for('admin.user_create') }}" class="vstack gap-2" autocomplete="off">{{ csrf() }}
+      <input class="form-control" name="username" placeholder="Username" required maxlength="40">
+      <input class="form-control" name="full_name" placeholder="Full name" required>
+      <input class="form-control" name="email" type="email" placeholder="Email (optional)">
+      <input class="form-control" name="password" type="password" placeholder="Password (8+, letters & digits)" required autocomplete="new-password">
+      <button class="btn btn-primary">Create admin</button>
+      <div class="form-text">Student and faculty accounts are created automatically with their records.</div></form></div></div></div>
+</div>
+{% endblock %}

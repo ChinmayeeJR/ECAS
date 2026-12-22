@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Examination hall & seat{% endblock %}
+{% block content %}
+{% if not version %}<div class="card-x">{{ empty('Seating has not been published yet.', 'bi-hourglass') }}</div>{% else %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div class="text-muted">{{ version.session.name }} · your seat is highlighted on each room plan.</div>
+  <a class="btn btn-teal" href="{{ url_for('student.hall_ticket', version_id=version.id) }}"><i class="bi bi-ticket-perforated me-1"></i>Download hall ticket</a></div>
+<div class="row g-3">
+{% for p in plans %}{% set plan = p.plan %}
+  <div class="col-xl-6"><div class="card-x h-100"><div class="card-h"><div><h2><span class="mono">{{ p.subject.code }}</span> · {{ p.subject.name }}</h2>
+    <div class="small text-muted">{{ p.slot.display }}</div></div>
+    <div class="text-end"><div class="small text-muted">Room · seat</div><div class="fw-800 mono fs-5">{{ p.room.room_number }} · {{ p.seat.seat_label }}</div></div></div>
+    <div class="card-b"><div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ p.room.building }}, floor {{ p.room.floor }} · row {{ p.seat.row_no }}, column {{ p.seat.col_no }}</div>
+      <div class="room-board"><div class="board-front">FRONT</div>
+      <div class="mini-seat-grid mx-auto" style="grid-template-columns:repeat({{ p.room.num_cols }}, 16px);width:max-content">
+      {% for row in plan.cells %}{% for c in row %}<div class="mini-seat {{ 'none' if not c.exists }} {{ 'occ' if c.occupant }} {{ 'me' if c.occupant and c.occupant.usn == current_user.student.usn }}" title="{{ c.label }}"></div>{% endfor %}{% endfor %}
+      </div></div>
+      <div class="seat-legend mt-2"><span style="--g:var(--teal-500)">Your seat</span><span style="--g:#b8c1ec">Occupied</span><span style="--g:#e9ecf5">Empty</span></div>
+    </div></div></div>
+{% else %}<div class="col-12"><div class="card-x">{{ empty('No seats allocated to you in this session.') }}</div></div>{% endfor %}
+</div>{% endif %}
+{% endblock %}

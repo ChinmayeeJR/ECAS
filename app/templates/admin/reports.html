@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Report center{% endblock %}
+{% block content %}
+{% set all_versions = [] %}{% for s in sessions %}{% for v in versions[s.id] %}{% set _ = all_versions.append((s, v)) %}{% endfor %}{% endfor %}
+{% if not all_versions %}<div class="card-x">{{ empty('Generate a schedule first; reports are produced from a schedule version.', 'bi-file-earmark') }}</div>{% else %}
+<div class="card-x mb-3"><div class="card-b d-flex flex-wrap gap-3 align-items-end">
+  <div style="min-width:360px"><label class="form-label">Schedule version</label>
+    <select class="form-select" id="rep-version">{% for s, v in all_versions %}<option value="{{ v.id }}" {{ 'selected' if v.status == 'PUBLISHED' }}>{{ s.name }} — v{{ v.version_no }} ({{ v.status|lower }})</option>{% endfor %}</select></div>
+  <div class="text-muted small flex-grow-1">Every report carries the institution name, session, department filter, generation date, page numbers and the schedule version it was produced from.</div>
+</div></div>
+<div class="row g-3">
+{% for key, r in reports.items() %}
+  <div class="col-md-6 col-xxl-4"><div class="card-x h-100 lift"><div class="card-b d-flex flex-column h-100">
+    <div class="d-flex gap-3 align-items-start mb-3"><span class="stat p-0"><span class="ico tone-indigo"><i class="bi {{ r.icon }}"></i></span></span>
+      <div><div class="fw-700">{{ r.title }}</div><div class="small text-muted">PDF · Excel · CSV</div></div></div>
+    <form class="report-form mt-auto vstack gap-2" data-kind="{{ key }}">
+      {% for p in r.params %}{% set name = p.rstrip('?') %}{% set opt = p.endswith('?') %}
+        <select class="form-select form-select-sm" name="{{ name }}" {{ 'required' if not opt }}>
+          <option value="">{{ 'All' if opt else 'Choose' }} {{ name.replace('_id','')|replace('_',' ') }}{{ 's' if opt else '…' }}</option>
+          {% if name == 'department_id' %}{% for x in depts %}<option value="{{ x.id }}">{{ x.code }} – {{ x.name }}</option>{% endfor %}
+          {% elif name == 'semester_id' %}{% for x in sems %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}
+          {% elif name == 'room_id' %}{% for x in rooms %}<option value="{{ x.id }}">{{ x.room_number }}</option>{% endfor %}
+          {% elif name == 'faculty_id' %}{% for x in faculty %}<option value="{{ x.id }}">{{ x.faculty_code }} – {{ x.name }}</option>{% endfor %}
+          {% elif name == 'subject_id' %}{% for x in subjects %}<option value="{{ x.id }}">{{ x.code }} – {{ x.name }}</option>{% endfor %}
+          {% elif name == 'student_id' %}{% for x in students %}<option value="{{ x.id }}">{{ x.usn }} – {{ x.name }}</option>{% endfor %}{% endif %}
+        </select>{% endfor %}
+      <div class="d-flex gap-2">{% for fmt, ic in [('pdf','bi-file-pdf'),('xlsx','bi-file-excel'),('csv','bi-filetype-csv')] %}
+        <button type="submit" class="btn btn-sm {{ 'btn-primary' if fmt=='pdf' else 'btn-ghost' }} flex-fill" name="fmt" value="{{ fmt }}"><i class="bi {{ ic }} me-1"></i>{{ fmt|upper }}</button>{% endfor %}</div>
+    </form>
+  </div></div></div>
+{% endfor %}
+</div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".report-form").forEach((f) => f.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fmt = e.submitter ? e.submitter.value : "pdf";
+  const params = new URLSearchParams(new FormData(f));
+  params.delete("fmt");
+  for (const [k, v] of [...params.entries()]) if (!v) params.delete(k);
+  params.set("version_id", document.getElementById("rep-version").value);
+  window.location = "{{ url_for('admin.reports') }}/" + f.dataset.kind + "." + fmt + "?" + params.toString();
+}));
+</script>
+{% endblock %}

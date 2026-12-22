@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, version_tabs, version_header, stat, empty %}
+{% block title %}Invigilation · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v) }}
+{{ version_tabs(v, 'invigilation') }}
+{% set editable = v.status != 'SUPERSEDED' %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ stat(duties|length, 'Duties assigned', 'bi-person-video3', 'indigo') }}</div>
+  <div class="col-6 col-xl-3">{{ stat(fairness.min ~ ' – ' ~ fairness.max, 'Duties per active faculty (min–max)', 'bi-distribute-vertical', 'teal', 'average ' ~ fairness.avg) }}</div>
+  <div class="col-6 col-xl-3">{{ stat(duties|selectattr('is_locked')|list|length, 'Locked assignments', 'bi-lock', 'amber') }}</div>
+  <div class="col-6 col-xl-3"><div class="card-x stat h-100 d-flex align-items-center">
+    {% if editable %}<form method="post" action="{{ url_for('admin.duty_regenerate', vid=v.id) }}" data-confirm="Regenerate all unlocked duties with Kuhn's matching? Locked duties are kept. {{ 'This creates a new revision.' if v.status in ['APPROVED','PUBLISHED'] else '' }}">{{ csrf() }}
+      <button class="btn btn-primary" data-loading="Matching…"><i class="bi bi-arrow-repeat me-1"></i>Regenerate unlocked duties</button></form>{% endif %}</div></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8">
+    {% if candidates %}{% set dd = candidates.duty %}
+    <div class="card-x mb-3" style="border-color:var(--indigo-500)"><div class="card-h"><h2><i class="bi bi-person-gear"></i>Replace invigilator · Room {{ dd.room_allocation.room.room_number }} #{{ dd.position_no }} · {{ dd.slot.display }}</h2>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.invigilation', vid=v.id) }}">Close</a></div>
+      <div class="card-b"><form method="post" action="{{ url_for('admin.duty_replace', vid=v.id) }}" class="row g-2 align-items-end">{{ csrf() }}<input type="hidden" name="duty_id" value="{{ dd.id }}">
+        <div class="col-md-7"><label class="form-label">Currently {{ dd.faculty.faculty_code }} – {{ dd.faculty.name }}. Replace with:</label>
+          <select class="form-select" name="faculty_id" required>{% for c in candidates.list %}<option value="{{ c.faculty.id }}" {{ 'disabled' if not c.ok }}>{{ c.faculty.faculty_code }} – {{ c.faculty.name }} · {{ c.load }} duties{% if not c.ok and c.problems %} — {{ c.problems[0] }}{% endif %}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="lock" id="lk"><label class="form-check-label" for="lk">Lock it</label></div></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100" data-loading="Validating…">Replace &amp; validate</button></div>
+        <div class="col-12 form-text">Ineligible faculty are listed with the reason (unavailable, already on duty in this slot, duty limit, own-subject policy). The server re-checks everything.</div>
+      </form></div></div>{% endif %}
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-calendar2-check"></i>Duty allocation</h2>
+      <div class="search-box"><i class="bi bi-search"></i><input class="form-control form-control-sm" placeholder="Filter…" data-filter-table="#duties"></div></div>
+      <div class="card-b p0"><div class="table-wrap tall"><table class="table-x" id="duties"><thead><tr><th>Date</th><th>Time</th><th>Room</th><th>Exam</th><th>Students</th><th>#</th><th>Faculty</th><th></th></tr></thead><tbody>
+      {% for d in duties %}{% set a = d.room_allocation %}<tr><td class="text-nowrap">{{ d.slot.exam_date.strftime('%d %b') }}</td><td class="mono">{{ d.slot.start_time|t }}</td>
+        <td class="mono fw-700">{{ a.room.room_number }}</td><td class="mono">{{ a.exam.subject.code }}</td><td>{{ a.allocated_count }}</td><td>{{ d.position_no }}</td>
+        <td><span class="mono">{{ d.faculty.faculty_code }}</span> {{ d.faculty.name }}{% if d.is_locked %} <span class="badge-status badge-warning"><i class="bi bi-lock-fill"></i>locked</span>{% endif %}</td>
+        <td class="text-end text-nowrap">{% if editable %}
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.invigilation', vid=v.id, duty=d.id) }}" title="Replace"><i class="bi bi-arrow-left-right"></i></a>
+          <form class="d-inline" method="post" action="{{ url_for('admin.duty_lock', vid=v.id, did=d.id) }}">{{ csrf() }}<button class="btn btn-sm btn-ghost" title="{{ 'Unlock' if d.is_locked else 'Lock' }}"><i class="bi {{ 'bi-unlock' if d.is_locked else 'bi-lock' }}"></i></button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="8">{{ empty('No duties.', 'bi-person-video3') }}</td></tr>{% endfor %}
+      </tbody></table></div></div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-bar-chart"></i>Workload distribution</h2></div><div class="card-b">
+      <div class="chart-box sm"><canvas id="ch-hist" aria-label="Number of faculty by duty count" data-chart='{{ {"labels": fairness.hist_labels, "data": fairness.hist_values, "suffix": " faculty"}|tojson|forceescape }}'></canvas></div>
+      <div class="small text-muted mt-2">Faculty count by number of duties (x-axis). Kuhn's matching runs per slot with min-heap ordering and load thresholds, so the spread stays within one or two duties.</div></div></div>
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-people"></i>Per faculty</h2></div><div class="card-b p0"><div class="table-wrap" style="max-height:420px">
+      <table class="table-x"><thead><tr><th>Faculty</th><th>Duties</th><th style="width:40%">Of limit</th></tr></thead><tbody>
+      {% for w in workload %}<tr class="{{ 'opacity-50' if not w.faculty.is_active }}"><td><span class="mono fw-700">{{ w.faculty.faculty_code }}</span><div class="small text-muted">{{ w.faculty.name }}</div></td>
+        <td class="fw-700">{{ w.duties }}<span class="text-muted fw-normal">/{{ w.max }}</span></td>
+        <td><div class="progress-thin"><span class="{{ 'warn' if w.pct >= 100 else '' }}" style="width:{{ [w.pct, 100]|min }}%"></span></div></td></tr>{% endfor %}
+      </tbody></table></div></div></div>
+  </div>
+</div>
+{% endblock %}

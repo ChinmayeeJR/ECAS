@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Bulk data import{% endblock %}
+{% block crumbs %}Master data · Bulk import{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-cloud-arrow-up"></i>Upload a file</h2></div>
+      <div class="card-b">
+        <form method="post" action="{{ url_for('admin.import_upload') }}" enctype="multipart/form-data" class="vstack gap-3">{{ csrf() }}
+          <div><label class="form-label">What are you importing?</label>
+            <select class="form-select" name="entity" required>{% for k, e in entities.items() %}<option value="{{ k }}">{{ e.label }}</option>{% endfor %}</select></div>
+          <div><label class="form-label">CSV or Excel (.xlsx) file</label><input class="form-control" type="file" name="file" accept=".csv,.xlsx" required>
+            <div class="form-text">Max 8 MB / 20,000 rows. The first row must contain the column headers.</div></div>
+          <button class="btn btn-primary" data-loading="Validating…"><i class="bi bi-search me-1"></i>Validate &amp; preview</button>
+        </form>
+        <hr>
+        <div class="small text-muted"><b>How it works:</b> every row is checked for required columns, data types, duplicates (within the file and against the database) and foreign keys (department, semester, student, subject). You see a preview with row-level errors before anything is written. The import itself runs in one database transaction: <b>all-or-nothing</b> mode rolls back completely if any row is invalid.</div>
+      </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-file-earmark-spreadsheet"></i>Templates</h2></div>
+      <div class="card-b p0"><table class="table-x"><thead><tr><th>Data</th><th>Columns (required in bold)</th><th class="text-end">Download</th></tr></thead><tbody>
+        {% for k, e in entities.items() %}<tr><td class="fw-600">{{ e.label }}</td>
+          <td class="small">{% for c in e.columns %}<span class="{{ 'fw-700' if c in e.required else 'text-muted' }} mono">{{ c }}</span>{{ ', ' if not loop.last }}{% endfor %}</td>
+          <td class="text-end text-nowrap"><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.import_template', entity=k, fmt='csv') }}">CSV</a>
+            <a class="btn btn-sm btn-soft" href="{{ url_for('admin.import_template', entity=k, fmt='xlsx') }}">Excel</a></td></tr>{% endfor %}
+      </tbody></table></div></div>
+    <div class="card-x mt-3"><div class="card-b small"><i class="bi bi-lightbulb text-warning me-1"></i>Recommended order: subjects → students → faculty (subjects column) → registrations → rooms. Imported students and faculty receive login accounts (username = USN / faculty ID, temporary password <span class="mono">Welcome@123</span>). Sample files are in <span class="mono">sample_data/</span>.</div></div>
+  </div>
+</div>
+{% endblock %}

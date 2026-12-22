@@ -1,0 +1,12 @@
+kind,code_or_number,name
+department,CS,Computer Science and Engineering
+department,IS,Information Science and Engineering
+department,AI,Artificial Intelligence and Machine Learning
+department,EC,Electronics and Communication Engineering
+department,EE,Electrical and Electronics Engineering
+department,ME,Mechanical Engineering
+department,CV,Civil Engineering
+semester,1,Semester 1
+semester,3,Semester 3
+semester,5,Semester 5
+semester,7,Semester 7

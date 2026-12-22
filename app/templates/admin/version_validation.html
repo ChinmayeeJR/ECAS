@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, version_tabs, version_header, empty %}
+{% block title %}Validation · v{{ v.version_no }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a> · v{{ v.version_no }}{% endblock %}
+{% block content %}
+{{ version_header(v) }}
+{{ version_tabs(v, 'validation') }}
+{% if not report %}<div class="card-x">{{ empty('This version has not been validated yet.', 'bi-shield') }}</div>{% else %}
+<div class="val-hero {{ 'ok' if report.valid else 'bad' }} mb-3"><div class="big"><i class="bi {{ 'bi-shield-check' if report.valid else 'bi-shield-x' }}"></i></div>
+  <div class="flex-grow-1"><div class="small-caps">ECAS schedule validation</div><div class="fw-800 fs-4">{{ report.status }}</div>
+    <div class="small text-muted">Validated {{ report.validated_at|replace('T', ' ') }} UTC · 25 independent checks re-derived from the database · {{ report.stats.seats }} seats, {{ report.stats.duties }} duties, {{ report.stats.room_allocations }} room allocations</div></div>
+  <div class="text-end"><div class="mono fw-800" style="font-size:2.2rem;line-height:1">{{ report.total_violations }}</div><div class="small text-muted">total violations</div></div></div>
+<div class="row g-2 mb-3">{% for k, n in report.counts.items() %}<div class="col-6 col-lg-3"><div class="val-count {{ 'zero' if n == 0 else 'nonzero' }}"><span class="small fw-600">{{ report.labels[k] }}</span><span class="n">{{ n }}</span></div></div>{% endfor %}</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-x h-100"><div class="card-h"><h2><i class="bi bi-list-check"></i>Checks performed</h2></div><div class="card-b">
+    {% for c in report.checks %}<div class="check-row"><span class="ic {{ 'tone-green' if c.violations == 0 else 'tone-red' }}"><i class="bi {{ 'bi-check-lg' if c.violations == 0 else 'bi-x-lg' }}"></i></span>
+      <span class="flex-grow-1">{{ c.title }}</span><span class="small text-muted">{{ report.labels[c.bucket] }}</span>{% if c.violations %}<span class="badge-status badge-danger">{{ c.violations }}</span>{% endif %}</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-7">
+    <div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-exclamation-octagon"></i>Violations</h2>
+      {% if not report.valid %}<form method="post" action="{{ url_for('admin.generate', sid=s.id) }}" data-confirm="Regenerate the whole schedule?">{{ csrf() }}<button class="btn btn-sm btn-primary"><i class="bi bi-cpu me-1"></i>Regenerate</button></form>{% endif %}</div>
+      <div class="card-b">
+      {% for x in report.violations %}<div class="issue error"><i class="bi bi-x-octagon-fill"></i><div><div class="fw-600">Rule {{ x.check }} · {{ x.message }}</div>
+        {% if x.entities %}<div class="small mt-1">{% for k, val in x.entities.items() %}<span class="chip me-1">{{ k }}: {{ val if val is string else val|join(', ') }}</span>{% endfor %}</div>{% endif %}
+        <div class="small text-muted mt-1"><i class="bi bi-wrench me-1"></i>{{ x.suggestion }}</div></div></div>
+      {% else %}<div class="issue info"><i class="bi bi-check-circle-fill" style="color:var(--success)"></i><div>No violations. No student, room, seat or faculty member has a conflicting assignment.</div></div>{% endfor %}
+      {% if report.truncated %}<div class="small text-muted">…and {{ report.truncated }} more.</div>{% endif %}
+      </div></div>
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-info-circle"></i>Explicitly reported (non-blocking)</h2></div><div class="card-b">
+      {% for w in report.warnings %}<div class="issue warning"><i class="bi bi-exclamation-triangle-fill"></i><div>Rule {{ w.check }} · {{ w.message }}</div></div>
+      {% else %}<div class="small text-muted">Nothing to report.</div>{% endfor %}</div></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

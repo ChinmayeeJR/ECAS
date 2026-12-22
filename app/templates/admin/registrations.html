@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Student–subject registrations{% endblock %}
+{% block crumbs %}Master data · Registrations{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-people"></i>Register a cohort</h2></div>
+      <div class="card-b"><form method="post" class="vstack gap-3">{{ csrf() }}
+        <div><label class="form-label">Subject</label><select class="form-select" name="subject_id" required><option value="">Choose…</option>
+          {% for v, l in subjects %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Department</label><select class="form-select" name="department_id" required><option value="">Choose…</option>
+          {% for v, l in depts %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+        <div class="row g-2"><div class="col-7"><label class="form-label">Semester</label><select class="form-select" name="semester_id" required>
+          {% for v, l in sems %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+          <div class="col-5"><label class="form-label">Section</label><input class="form-control" name="section" placeholder="All" maxlength="5"></div></div>
+        <button class="btn btn-primary"><i class="bi bi-link-45deg me-1"></i>Register active students</button>
+        <div class="form-text">Existing registrations are skipped (UNIQUE student + subject).</div>
+      </form></div></div>
+    <div class="card-x"><div class="card-b small text-muted"><i class="bi bi-cloud-arrow-up me-1"></i>Large lists? Use <a href="{{ url_for('admin.import_center') }}">bulk import</a> with the registrations template. Individual changes are on each student's page.</div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-x"><div class="card-h"><h2><i class="bi bi-link-45deg"></i>Registrations by subject <span class="chip">{{ total }} total</span></h2>
+      <div class="search-box"><i class="bi bi-search"></i><input class="form-control form-control-sm" placeholder="Filter…" data-filter-table="#regtab"></div></div>
+      <div class="card-b p0"><div class="table-wrap tall"><table class="table-x" id="regtab"><thead><tr><th>Code</th><th>Subject</th><th>Dept</th><th>Sem</th><th>Students</th><th></th></tr></thead><tbody>
+        {% for subj, n in rows %}<tr><td class="mono">{{ subj.code }}</td><td>{{ subj.name }}</td><td>{{ subj.department.code }}</td><td>{{ subj.semester.number }}</td>
+          <td><span class="fw-700">{{ n }}</span></td><td class="text-end"><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.subject_detail', sid=subj.id) }}">View</a></td></tr>{% endfor %}
+      </tbody></table></div></div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ 'Edit session' if s else 'New examination session' }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · {{ 'Edit' if s else 'New' }}{% endblock %}
+{% block content %}
+{% macro val(name, default='') -%}{{ form.get(name) if form.get(name) is not none else default }}{%- endmacro %}
+{% set sel_depts = form.getlist('departments')|map('int')|list if form else (s.departments|map(attribute='id')|list if s else []) %}
+{% set sel_sems = form.getlist('semesters')|map('int')|list if form else (s.semesters|map(attribute='id')|list if s else []) %}
+<div class="card-x" style="max-width:920px"><div class="card-h"><h2><i class="bi bi-calendar-week"></i>{{ 'Edit' if s else 'Create' }} examination session</h2></div>
+<div class="card-b">
+<form method="post" class="row g-3" novalidate>{{ csrf() }}
+  <div class="col-md-8"><label class="form-label">Session name *</label>
+    <input class="form-control {{ 'is-invalid' if errors.name }}" name="name" maxlength="150" value="{{ val('name', s.name if s else '') }}" placeholder="Semester Examination November 2026">
+    {% if errors.name %}<div class="invalid-msg">{{ errors.name }}</div>{% endif %}</div>
+  <div class="col-md-4"><label class="form-label">Type *</label><select class="form-select" name="session_type">
+    {% for t in types %}<option value="{{ t }}" {{ 'selected' if val('session_type', s.session_type if s else 'SEMESTER_END') == t }}>{{ t|replace('_',' ')|title }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Academic year *</label><input class="form-control {{ 'is-invalid' if errors.academic_year }}" name="academic_year" maxlength="9" value="{{ val('academic_year', s.academic_year if s else '2026-27') }}">
+    {% if errors.academic_year %}<div class="invalid-msg">{{ errors.academic_year }}</div>{% endif %}</div>
+  <div class="col-md-4"><label class="form-label">Start date *</label><input type="date" class="form-control {{ 'is-invalid' if errors.dates }}" name="start_date" value="{{ val('start_date', s.start_date if s else '') }}"></div>
+  <div class="col-md-4"><label class="form-label">End date *</label><input type="date" class="form-control {{ 'is-invalid' if errors.dates }}" name="end_date" value="{{ val('end_date', s.end_date if s else '') }}"></div>
+  {% if errors.dates %}<div class="col-12 invalid-msg mt-0">{{ errors.dates }}</div>{% endif %}
+  <div class="col-md-7"><label class="form-label">Applicable departments *</label>
+    <div class="border rounded-3 p-2 {{ 'is-invalid' if errors.departments }}">{% for d in depts %}<div class="form-check"><input class="form-check-input" type="checkbox" name="departments" value="{{ d.id }}" id="d{{ d.id }}" {{ 'checked' if d.id in sel_depts }}>
+      <label class="form-check-label" for="d{{ d.id }}"><b>{{ d.code }}</b> – {{ d.name }}</label></div>{% endfor %}</div>
+    {% if errors.departments %}<div class="invalid-msg">{{ errors.departments }}</div>{% endif %}</div>
+  <div class="col-md-5"><label class="form-label">Applicable semesters *</label>
+    <div class="border rounded-3 p-2 d-flex flex-wrap gap-3">{% for x in sems %}<div class="form-check"><input class="form-check-input" type="checkbox" name="semesters" value="{{ x.id }}" id="s{{ x.id }}" {{ 'checked' if x.id in sel_sems }}>
+      <label class="form-check-label" for="s{{ x.id }}">{{ x.number }}</label></div>{% endfor %}</div>
+    {% if errors.semesters %}<div class="invalid-msg">{{ errors.semesters }}</div>{% endif %}</div>
+  <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2">{{ val('description', s.description if s and s.description else '') }}</textarea></div>
+  <div class="col-12 border-top pt-3 d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ 'Save changes' if s else 'Create session' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.session_detail', sid=s.id) if s else url_for('admin.sessions') }}">Cancel</a>
+    {% if not s %}<span class="form-text ms-2 align-self-center">Examinations are created automatically for every active subject in the selected departments × semesters.</span>{% endif %}</div>
+</form></div></div>
+{% endblock %}

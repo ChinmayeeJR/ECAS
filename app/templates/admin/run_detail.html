@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% from "macros.html" import session_tabs %}
+{% block title %}{{ run.run_type|replace('_',' ')|title }} · {{ 'succeeded' if run.success else 'rejected' }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('admin.sessions') }}">Sessions</a> · <a href="{{ url_for('admin.session_detail', sid=s.id) }}">{{ s.name }}</a>{% endblock %}
+{% block content %}
+{{ session_tabs(s, 'runs') }}
+<div class="val-hero {{ 'ok' if run.success else 'bad' }} mb-3"><div class="big"><i class="bi {{ 'bi-check-lg' if run.success else 'bi-shield-x' }}"></i></div>
+  <div class="flex-grow-1"><div class="fw-800 fs-5">{{ 'Completed successfully' if run.success else 'Rejected — nothing was saved' }}</div><div>{{ run.message }}</div>
+    <div class="small text-muted mt-1">{{ run.created_at|dt }}{% if run.duration_ms %} · {{ run.duration_ms }} ms{% endif %}{% if not run.success %} · the transaction was rolled back; the previously approved / published schedule is untouched.{% endif %}</div></div>
+  {% if run.version_id %}<a class="btn btn-primary" href="{{ url_for('admin.version_detail', vid=run.version_id) }}">Open version</a>{% endif %}
+</div>
+
+{% if report.failures %}
+<div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-calendar-x"></i>Why the timetable could not be produced</h2><span class="chip">stage: {{ report.stage }}</span></div><div class="card-b">
+  {% for f in report.failures %}
+  <div class="mb-3"><div class="fw-700 mb-2"><span class="mono">{{ f.exam }}</span>{% if f.students %} · {{ f.students }} students{% endif %}
+    {% if f.type == 'locked' %}<span class="badge-status badge-warning ms-2"><i class="bi bi-lock"></i>locked exam</span>{% endif %}</div>
+    {% if f.reasons %}{% for rr in f.reasons %}<div class="issue error"><i class="bi bi-lock-fill"></i><div>{{ rr }}</div></div>{% endfor %}{% endif %}
+    {% if f.slots %}<table class="table table-sm small"><thead><tr><th style="width:240px">Slot</th><th>Reason rejected</th></tr></thead><tbody>
+      {% for sl in f.slots %}<tr><td class="text-nowrap">{{ sl.slot }}</td><td>{{ sl.reasons|join('; ') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  </div>{% endfor %}
+  {% if report.suggestions %}<div class="fw-700 mb-2">Suggested corrections</div><ul class="small">{% for x in report.suggestions %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+</div></div>{% endif %}
+
+{% if report.unfilled %}
+<div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-person-x"></i>Unfilled invigilation positions <span class="chip">{{ report.unfilled|length }}</span></h2></div><div class="card-b p0">
+  <table class="table-x"><thead><tr><th>Position</th><th>Slot</th><th>Unavailable</th><th>At duty limit</th><th>Subject restricted</th><th>Busy elsewhere</th></tr></thead><tbody>
+  {% for u in report.unfilled %}<tr><td class="fw-600">{{ u.position }}</td><td class="small">{{ u.slot }}</td>
+    {% for k in ['unavailable','duty_limit','subject_restricted','busy'] %}<td class="small">{{ u.excluded[k]|join(', ') or '—' }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table>
+  {% if report.recommendations %}<div class="p-3"><div class="fw-700 mb-2">Recommended corrective actions</div><ul class="small mb-0">{% for x in report.recommendations %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+</div></div>{% endif %}
+
+{% if report.problems or report.reasons %}
+<div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-exclamation-octagon"></i>Reasons</h2></div><div class="card-b">
+  {% for x in (report.problems or report.reasons) %}<div class="issue error"><i class="bi bi-x-octagon-fill"></i><div>{{ x }}</div></div>{% endfor %}</div></div>{% endif %}
+
+{% set val = report.validation %}
+{% if val %}
+<div class="card-x mb-3"><div class="card-h"><h2><i class="bi bi-shield-check"></i>Independent validation: {{ val.status }}</h2><span class="chip">{{ val.total_violations }} violation(s)</span></div><div class="card-b">
+  <div class="row g-2 mb-3">{% for k, n in val.counts.items() %}<div class="col-6 col-lg-3"><div class="val-count {{ 'zero' if n == 0 else 'nonzero' }}"><span class="small">{{ val.labels[k] }}</span><span class="n">{{ n }}</span></div></div>{% endfor %}</div>
+  {% for v in val.violations[:100] %}<div class="issue error"><i class="bi bi-x-octagon-fill"></i><div><div class="fw-600">#{{ v.check }} · {{ v.message }}</div><div class="small text-muted"><i class="bi bi-wrench me-1"></i>{{ v.suggestion }}</div></div></div>{% endfor %}
+</div></div>{% endif %}
+
+{% if report.stats %}
+<div class="card-x"><div class="card-h"><h2><i class="bi bi-graph-up"></i>Statistics</h2></div><div class="card-b"><dl class="kv">
+  {% for k, v in report.stats.items() if v is not mapping %}<dt>{{ k|replace('_',' ')|title }}</dt><dd>{{ v if v is not sequence or v is string else (v|join(', ') or '—') }}</dd>{% endfor %}</dl></div></div>{% endif %}
+{% endblock %}

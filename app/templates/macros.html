@@ -1,0 +1,118 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="flash-stack mb-3">
+  {% for cat, msg in messages %}
+  {% set icon = {'success':'bi-check-circle-fill','danger':'bi-exclamation-octagon-fill','warning':'bi-exclamation-triangle-fill'}.get(cat, 'bi-info-circle-fill') %}
+  <div class="alert alert-{{ cat if cat in ['success','danger','warning','info'] else 'info' }} alert-dismissible d-flex gap-2 align-items-start" role="alert">
+    <i class="bi {{ icon }} mt-1"></i><div class="flex-grow-1">{{ msg }}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+</div>{% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro stat(value, label, icon, tone='indigo', sub=None) %}
+<div class="card-x stat lift">
+  <div class="ico tone-{{ tone }}"><i class="bi {{ icon }}"></i></div>
+  <div class="min-w-0"><div class="val">{{ value }}</div><div class="lbl">{{ label }}</div>
+  {% if sub %}<div class="text-muted" style="font-size:.72rem">{{ sub }}</div>{% endif %}</div>
+</div>
+{% endmacro %}
+
+{% macro empty(message, icon='bi-inbox', action=None) %}
+<div class="empty"><i class="bi {{ icon }}"></i><div class="fw-600 mb-1">{{ message }}</div>{% if action %}<div class="mt-2">{{ action }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro pager(page, endpoint) %}
+{% if page.pages > 1 %}
+<nav class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+  <span class="text-muted small">Page {{ page.page }} of {{ page.pages }} · {{ page.total }} records</span>
+  <ul class="pagination pagination-sm mb-0">
+    {% set args = dict(request.view_args or {}, **request.args.to_dict()) %}
+    <li class="page-item {{ 'disabled' if not page.has_prev }}"><a class="page-link" href="{{ url_for(endpoint, **dict(args, page=page.prev_num or 1)) }}">‹</a></li>
+    {% for p in page.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}<li class="page-item {{ 'active' if p == page.page }}"><a class="page-link" href="{{ url_for(endpoint, **dict(args, page=p)) }}">{{ p }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not page.has_next }}"><a class="page-link" href="{{ url_for(endpoint, **dict(args, page=page.next_num or page.pages)) }}">›</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro lifecycle(status) %}
+{% set steps = ['DRAFT','GENERATED','VALIDATED','APPROVED','PUBLISHED'] %}
+{% set idx = steps.index(status) if status in steps else -1 %}
+<div class="stepper">
+  {% for st in steps %}
+    <div class="step {{ 'done' if loop.index0 < idx or (status == 'PUBLISHED' and loop.last) else ('current' if loop.index0 == idx else '') }}">
+      <span class="b">{% if loop.index0 < idx or (status == 'PUBLISHED' and loop.last) %}<i class="bi bi-check"></i>{% else %}{{ loop.index }}{% endif %}</span>{{ st|title }}</div>
+    {% if not loop.last %}<span class="step-line {{ 'done' if loop.index0 < idx }}"></span>{% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro notif_icon(cat) %}
+{% set m = {'success':('tone-green','bi-check2-circle'),'warning':('tone-amber','bi-exclamation-triangle'),'danger':('tone-red','bi-exclamation-octagon')} %}
+{% set t = m.get(cat, ('tone-blue','bi-info-circle')) %}
+<span class="ni {{ t[0] }}"><i class="bi {{ t[1] }}"></i></span>
+{% endmacro %}
+
+{% macro date_tile(d) %}
+<div class="date-tile"><div class="m">{{ d.strftime('%b')|upper }}</div><div class="dd">{{ d.day }}</div><div class="wd">{{ d.strftime('%a') }}</div></div>
+{% endmacro %}
+
+{% macro session_tabs(s, active, v=None) %}
+<div class="tabs-x">
+  <a class="{{ 'active' if active=='overview' }}" href="{{ url_for('admin.session_detail', sid=s.id) }}"><i class="bi bi-info-circle"></i>Overview</a>
+  <a class="{{ 'active' if active=='slots' }}" href="{{ url_for('admin.session_detail', sid=s.id, tab='slots') }}"><i class="bi bi-clock"></i>Slots</a>
+  <a class="{{ 'active' if active=='exams' }}" href="{{ url_for('admin.session_detail', sid=s.id, tab='exams') }}"><i class="bi bi-journal-text"></i>Examinations</a>
+  <a class="{{ 'active' if active=='availability' }}" href="{{ url_for('admin.availability', sid=s.id) }}"><i class="bi bi-person-check"></i>Faculty availability</a>
+  <a class="{{ 'active' if active=='settings' }}" href="{{ url_for('admin.session_detail', sid=s.id, tab='settings') }}"><i class="bi bi-sliders"></i>Settings</a>
+  <a class="{{ 'active' if active=='readiness' }}" href="{{ url_for('admin.readiness', sid=s.id) }}"><i class="bi bi-clipboard2-pulse"></i>Readiness</a>
+  <a class="{{ 'active' if active=='versions' }}" href="{{ url_for('admin.versions', sid=s.id) }}"><i class="bi bi-git"></i>Versions</a>
+  <a class="{{ 'active' if active=='runs' }}" href="{{ url_for('admin.runs', sid=s.id) }}"><i class="bi bi-activity"></i>Generation log</a>
+</div>
+{% endmacro %}
+
+{% macro version_tabs(v, active) %}
+<div class="tabs-x">
+  <a class="{{ 'active' if active=='timetable' }}" href="{{ url_for('admin.version_detail', vid=v.id) }}"><i class="bi bi-calendar3"></i>Timetable</a>
+  <a class="{{ 'active' if active=='graph' }}" href="{{ url_for('admin.conflict_graph', vid=v.id) }}"><i class="bi bi-diagram-3"></i>Conflict graph</a>
+  <a class="{{ 'active' if active=='seating' }}" href="{{ url_for('admin.seating', vid=v.id) }}"><i class="bi bi-grid-3x3-gap"></i>Rooms & seating</a>
+  <a class="{{ 'active' if active=='list' }}" href="{{ url_for('admin.seating_list', vid=v.id) }}"><i class="bi bi-list-columns"></i>Seating lists</a>
+  <a class="{{ 'active' if active=='invigilation' }}" href="{{ url_for('admin.invigilation', vid=v.id) }}"><i class="bi bi-person-video3"></i>Invigilation</a>
+  <a class="{{ 'active' if active=='validation' }}" href="{{ url_for('admin.validation', vid=v.id) }}"><i class="bi bi-shield-check"></i>Validation</a>
+</div>
+{% endmacro %}
+
+{% macro version_header(v, latest=None) %}
+<div class="card-x mb-3"><div class="card-b d-flex flex-wrap gap-3 align-items-center justify-content-between">
+  <div>
+    <div class="small-caps mb-1"><a href="{{ url_for('admin.session_detail', sid=v.session.id) }}">{{ v.session.name }}</a></div>
+    <div class="d-flex align-items-center gap-2 flex-wrap"><span class="fw-700 fs-5">Schedule v{{ v.version_no }}</span>{{ v.status|status_badge }}
+      {% if v.change_summary %}<span class="chip"><i class="bi bi-git"></i>{{ v.change_summary }}</span>{% endif %}</div>
+    <div class="text-muted small mt-1">Generated {{ v.created_at|dt }}{% if v.created_by %} by {{ v.created_by.username }}{% endif %}
+      · strategy {{ v.strategy_requested or '—' }}{% if v.strategy_used and v.strategy_used != v.strategy_requested %} → <b>{{ v.strategy_used }}</b> (fallback){% endif %}</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap no-print">
+    {% if v.status == 'VALIDATED' %}
+      <form method="post" action="{{ url_for('admin.approve', vid=v.id) }}" data-confirm="Approve schedule v{{ v.version_no }}? It will be re-validated server-side first.">{{ csrf() }}
+        <button class="btn btn-primary" data-loading="Validating…"><i class="bi bi-patch-check me-1"></i>Approve</button></form>
+    {% elif v.status == 'APPROVED' %}
+      <form method="post" action="{{ url_for('admin.publish', vid=v.id) }}" data-confirm="Publish schedule v{{ v.version_no }} to all students and faculty?">{{ csrf() }}
+        <button class="btn btn-teal" data-loading="Publishing…"><i class="bi bi-broadcast me-1"></i>Publish</button></form>
+    {% endif %}
+    {% if v.status in ['APPROVED','PUBLISHED'] and (not latest or latest.id == v.id) %}
+      <form method="post" action="{{ url_for('admin.make_revision', vid=v.id) }}" data-confirm="Create an editable revision of v{{ v.version_no }}? The published schedule stays live until the revision is approved and published.">{{ csrf() }}
+        <button class="btn btn-ghost"><i class="bi bi-files me-1"></i>New revision</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.revalidate', vid=v.id) }}">{{ csrf() }}
+      <button class="btn btn-soft" data-loading="Validating…"><i class="bi bi-shield-check me-1"></i>Re-validate</button></form>
+    <a class="btn btn-ghost" href="{{ url_for('admin.reports') }}"><i class="bi bi-download me-1"></i>Reports</a>
+  </div>
+</div></div>
+{% endmacro %}

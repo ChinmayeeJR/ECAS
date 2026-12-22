@@ -1,0 +1,6 @@
+usn,name,email,phone,department_code,semester,section,academic_year,status
+1EC26CS201,Ananya Kulkarni,ananya.k@student.ecas.edu,9845010001,CSE,3,A,2026-27,ACTIVE
+1EC26CS202,Rohan Desai,rohan.d@student.ecas.edu,9845010002,CSE,3,B,2026-27,ACTIVE
+1EC26EC203,Meghana Hegde,meghana.h@student.ecas.edu,9845010003,ECE,5,A,2026-27,ACTIVE
+1EC26ME204,Vikram Naik,vikram.n@student.ecas.edu,9845010004,ME,7,A,2026-27,ACTIVE
+1EC26IS205,Sneha Bhat,sneha.b@student.ecas.edu,9845010005,ISE,3,A,2026-27,ACTIVE

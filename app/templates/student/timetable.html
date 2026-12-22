@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% from "macros.html" import empty, date_tile %}
+{% block title %}My examination timetable{% endblock %}
+{% block content %}
+{% if not version %}<div class="card-x">{{ empty('Your timetable has not been published yet.', 'bi-hourglass') }}</div>{% else %}
+<div class="card-x mb-3"><div class="card-b d-flex flex-wrap gap-3 justify-content-between align-items-center">
+  <div><div class="small-caps">{{ version.session.name }}</div><div class="fw-700">{{ student.usn }} · {{ student.name }} · {{ student.department.code }} Sem {{ student.semester.number }}{{ student.section }}</div>
+    <div class="small text-muted">Published {{ version.published_at|dt }} · schedule v{{ version.version_no }}</div></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if versions|length > 1 %}<form method="get"><select class="form-select" name="version_id" onchange="this.form.submit()">{% for v in versions %}<option value="{{ v.id }}" {{ 'selected' if v.id == version.id }}>{{ v.session.name }}</option>{% endfor %}</select></form>{% endif %}
+    <a class="btn btn-primary" href="{{ url_for('student.timetable_pdf', version_id=version.id) }}"><i class="bi bi-file-pdf me-1"></i>Download timetable</a>
+    <a class="btn btn-teal" href="{{ url_for('student.hall_ticket', version_id=version.id) }}"><i class="bi bi-ticket-perforated me-1"></i>Hall ticket</a></div>
+</div></div>
+<div class="card-x"><div class="card-b p0"><div class="table-wrap"><table class="table-x"><thead><tr><th>Date</th><th>Time</th><th>Code</th><th>Subject</th><th>Duration</th><th>Room</th><th>Floor</th><th>Seat</th></tr></thead><tbody>
+{% for seat, s, subj, slot, room, dept in rows %}<tr><td><div class="d-flex align-items-center gap-2">{{ date_tile(slot.exam_date) }}</div></td>
+  <td class="mono">{{ slot.start_time|t }}–{{ slot.end_time|t }}</td><td class="mono fw-700">{{ subj.code }}</td><td>{{ subj.name }}</td><td>{{ seat.exam.duration_min }} min</td>
+  <td class="mono fw-700">{{ room.room_number }}</td><td>{{ room.building }}, {{ room.floor }}</td><td><span class="badge-status badge-primary mono">{{ seat.seat_label }}</span></td></tr>
+{% else %}<tr><td colspan="8">{{ empty('No examinations for you in this session.') }}</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endif %}
+{% endblock %}

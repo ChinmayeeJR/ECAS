@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% from "macros.html" import csrf, empty %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-x"><div class="card-h"><h2><i class="bi bi-megaphone"></i>New announcement</h2></div><div class="card-b">
+    <form method="post" class="vstack gap-3">{{ csrf() }}
+      <div><label class="form-label">Title</label><input class="form-control" name="title" maxlength="150" required></div>
+      <div><label class="form-label">Message</label><textarea class="form-control" name="body" rows="5" required></textarea></div>
+      <div class="row g-2"><div class="col"><label class="form-label">Audience</label><select class="form-select" name="audience"><option value="all">Students & faculty</option><option value="student">Students</option><option value="faculty">Faculty</option></select></div>
+        <div class="col"><label class="form-label">Session (optional)</label><select class="form-select" name="session_id"><option value="">—</option>{% for s in sessions %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div></div>
+      <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Publish & notify</button></form></div></div></div>
+  <div class="col-lg-7"><div class="card-x"><div class="card-h"><h2><i class="bi bi-list-ul"></i>All announcements</h2></div><div class="card-b p0">
+    {% for a in items %}<div class="notif {{ '' if a.is_active else 'opacity-50' }}"><span class="ni tone-indigo"><i class="bi bi-megaphone"></i></span>
+      <div class="flex-grow-1"><div class="d-flex justify-content-between"><b>{{ a.title }}</b><span class="small text-muted">{{ a.created_at|dt }}</span></div>
+        <div class="small">{{ a.body }}</div><div class="small mt-1"><span class="chip">{{ a.audience }}</span>{% if a.session %} <span class="chip">{{ a.session.name }}</span>{% endif %}</div></div>
+      <form method="post" action="{{ url_for('admin.announcement_toggle', aid=a.id) }}">{{ csrf() }}<button class="btn btn-sm btn-ghost">{{ 'Hide' if a.is_active else 'Show' }}</button></form></div>
+    {% else %}{{ empty('No announcements.', 'bi-megaphone') }}{% endfor %}</div></div></div>
+</div>
+{% endblock %}
