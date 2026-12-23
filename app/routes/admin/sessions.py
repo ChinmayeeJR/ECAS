@@ -108,6 +108,27 @@ def session_detail(sid):
                            runs=runs, strategies=STRATEGIES, policies=OWN_SUBJECT_POLICIES)
 
 
+@bp.route("/sessions/<int:sid>/delete", methods=["POST"])
+def session_delete(sid):
+    """Delete a session that is not live, together with its slots, exams and generated schedules."""
+    s = _session(sid)
+    if s.published_version:
+        flash("This session has a published schedule that students and faculty can see, so it cannot be deleted.",
+              "danger")
+        return redirect(url_for("admin.session_detail", sid=s.id))
+    name = s.name
+    # Remove the generated schedules first so seat rows never outlive the examinations they point at.
+    for version in list(s.versions):
+        db.session.delete(version)
+    db.session.flush()
+    db.session.expire(s, ["versions"])
+    db.session.delete(s)
+    log_action("session.delete", "ExamSession", sid, {"name": name})
+    db.session.commit()
+    flash(f"Session '{name}' deleted.", "success")
+    return redirect(url_for("admin.sessions"))
+
+
 @bp.route("/sessions/<int:sid>/slots", methods=["POST"])
 def slot_add(sid):
     s = _session(sid)
